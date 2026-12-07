@@ -41,7 +41,7 @@
   E.randHex = randHex;
 
   const fresh = () => ({
-    v: 1, bal: D.START, xp: 0, lvl: 1, claimed: 1, inv: [], uid: 1, seen: {}, primes: {}, sets: {}, ach: {}, fav: [], labs: [], hist: [], net: [], name: '', born: Date.now(),
+    v: 2, bal: D.START, xp: 0, lvl: 1, claimed: 1, inv: [], uid: 1, seen: {}, primes: {}, sets: {}, ach: {}, fav: [], labs: [], hist: [], net: [], name: '', born: Date.now(),
     fair: { server: randHex(32), client: randHex(6), nonce: 0, prev: null, rot: 0 },
     st: { opened: 0, spent: 0, won: 0, bestV: 0, bestI: null, bestR: 0, bestX: 0, primes: 0, battles: 0, bwins: 0, bprofit: 0, ups: 0, upwins: 0, uplow: 0, contracts: 0, sold: 0, soldV: 0, peak: 0, streakBest: 0, labs: 0, cases: {} },
     daily: { day: '', n: 0 }, tap: 0, free: {}, q: { day: '', list: [], bonus: false },
@@ -55,7 +55,8 @@
     let s = null;
     try { s = JSON.parse(st.getItem('casecade.save')); } catch (e) { }
     const f = fresh();
-    if (s && s.v === 1) { s = Object.assign({}, f, s); s.st = Object.assign({}, f.st, s.st); s.opt = Object.assign({}, f.opt, s.opt); s.fair = Object.assign({}, f.fair, s.fair); s.inv = s.inv.filter(x => D.I[x.i]); } else s = f;
+    if (s && s.v === 1) { s = Object.assign(s, { v: 2, bal: Math.max(s.bal || 0, (s.net || []).slice(-1)[0] || 0), inv: [], seen: {}, primes: {}, sets: {}, labs: [], hist: [] }); s.st = Object.assign({}, s.st, { bestI: null, bestV: 0 }); emit('moved', {}); }
+    if (s && s.v === 2) { s = Object.assign({}, f, s); s.st = Object.assign({}, f.st, s.st); s.opt = Object.assign({}, f.opt, s.opt); s.fair = Object.assign({}, f.fair, s.fair); s.inv = s.inv.filter(x => D.I[x.i]); s.hist = s.hist.filter(x => D.I[x.i]); for (const k in s.seen) if (!D.I[k]) delete s.seen[k]; if (s.st.bestI && !D.I[s.st.bestI.i]) s.st.bestI = null; } else s = f;
     E.s = s; E.rebuildLabs(); E.day(now); track(); E.save();
   };
   E.rebuildLabs = () => { for (const k in D.C) if (D.C[k].lab) delete D.C[k]; E.s.labs = E.s.labs.filter(l => { const c = E.labCase(l); if (c) D.C[l.id] = c; return !!c; }); };
@@ -77,7 +78,8 @@
   E.questBonus = () => { const q = E.s.q; if (q.bonus || !q.list.every(x => x.got)) return 0; q.bonus = true; const a = E.qBonus(); E.s.bal += a; track(); return done(a); };
 
   E.wear = f => D.WEAR.findIndex(w => f < w.max);
-  E.val = x => Math.max(1, Math.round(D.I[x.i].v * D.WEAR[E.wear(x.f)].m * (x.p ? D.PRIME_M : 1)));
+  E.val = x => { const it = D.I[x.i]; return (x.p && it.s || it.p)[E.wear(x.f)]; };
+  E.drop = (id, r) => ({ f: D.float(D.I[id], r[1]), p: !!D.I[id].s && r[2] < D.ST });
   E.invVal = () => E.s.inv.reduce((a, x) => a + E.val(x), 0);
   E.worth = () => E.s.bal + E.invVal();
   E.stat = k => k === 'col' ? Object.keys(E.s.seen).length : k === 'level' ? E.s.lvl : E.s.st[k] || 0;
@@ -100,9 +102,9 @@
 
   const roll = () => { const f = E.s.fair, n = f.nonce++; return Object.assign(E.rolls(f.server, f.client, n), { n, rot: f.rot }); };
   E.rotate = client => { const f = E.s.fair; E.s.fair = { server: randHex(32), client: (client || f.client).slice(0, 32) || 'seed', nonce: 0, rot: f.rot + 1, prev: { server: f.server, client: f.client, nonce: f.nonce } }; E.save(); };
-  E.profitOdds = c => c.items.reduce((a, i, k) => a + c.t[k] / D.TICKETS * D.WEAR.reduce((b, w, j) => { const p = Math.min(1, w.max) - (j ? D.WEAR[j - 1].max : 0), v = Math.round(i.v * w.m); return b + p * (v >= c.price ? 1 : v * D.PRIME_M >= c.price ? D.PRIME_P : 0); }, 0), 0);
+  E.profitOdds = c => c.items.reduce((a, i, k) => a + c.t[k] / D.TICKETS * D.outs(i).reduce((b, [v, p]) => b + (v >= c.price ? p : 0), 0), 0);
   E.ticketItem = (c, r) => { const t = Math.min(D.TICKETS - 1, Math.floor(r * D.TICKETS)); let acc = 0; for (let k = 0; k < c.t.length; k++) { acc += c.t[k]; if (t < acc) return { i: c.items[k].id, t }; } return { i: c.items[c.items.length - 1].id, t }; };
-  const drawCase = c => { const r = roll(), q = E.ticketItem(c, r[0]); return { i: q.i, t: q.t, f: Math.round(r[1] * 9999) / 10000, p: r[2] < D.PRIME_P, n: r.n, rot: r.rot }; };
+  const drawCase = c => { const r = roll(), q = E.ticketItem(c, r[0]); return Object.assign({ i: q.i, t: q.t, n: r.n, rot: r.rot }, E.drop(q.i, r)); };
   E.hot = (now = Date.now()) => { const l = D.CASES, h = D.hash('hot' + Math.floor(now / 3600000)); return l[(h ^ (h >>> 13)) % l.length >>> 0] || l[0]; };
 
   const gain = (d, src) => {
@@ -143,10 +145,10 @@
   };
   E.lock = u => { const x = E.s.inv.find(q => q.u === u); if (x) { x.k = x.k ? 0 : 1; E.save(); } return x; };
   E.get = u => E.s.inv.find(q => q.u === u);
-  E.marketPrice = (id, w) => Math.max(1, Math.ceil(D.I[id].v * D.WEAR[w].m * 1.04));
+  E.marketPrice = (id, w) => Math.ceil(D.I[id].p[w] * 1.04);
   E.buy = (id, w) => {
     const s = E.s, p = E.marketPrice(id, w); if (s.bal < p) return null;
-    const lo = w ? D.WEAR[w - 1].max : 0, hi = Math.min(0.9999, D.WEAR[w].max - 0.0001);
+    const it = D.I[id]; if (!it.wp[w]) return null; const lo = Math.max(it.lo, w ? D.WEAR[w - 1].max : 0), hi = Math.max(lo, Math.min(it.hi, D.WEAR[w].max - 0.0001));
     s.bal -= p; const x = gain({ i: id, f: Math.round((lo + Math.random() * (hi - lo)) * 10000) / 10000, p: false }, 'market');
     track(); return done(x);
   };
@@ -160,7 +162,7 @@
     s.bal -= extra; const set = new Set(uids); s.inv = s.inv.filter(x => !set.has(x.u));
     const r = roll(), win = r[0] < p; let x = null;
     s.st.ups++; quest('upg');
-    if (win) { s.st.upwins++; quest('upgwin'); if (p <= 0.1) s.st.uplow = 1; x = gain({ i: id, f: 0.5, p: false, n: r.n, rot: r.rot }, 'upgrade'); }
+    if (win) { s.st.upwins++; quest('upgwin'); if (p <= 0.1) s.st.uplow = 1; x = gain({ i: id, f: D.midFloat(it, it.w0), p: false, n: r.n, rot: r.rot }, 'upgrade'); }
     E.addXp(stake * 0.3); netPoint(); track();
     return done({ r: r[0], p, win, x, stake });
   };
@@ -220,7 +222,7 @@
   E.tapAmt = () => D.TAP + E.s.lvl * 100;
   E.tapClaim = () => { if (E.tapLeft()) return 0; E.s.tap = Date.now(); const a = E.tapAmt(); E.s.bal += a; track(); return done(a); };
 
-  E.labRange = items => { const v = items.map(i => i.v * D.MEAN), min = Math.min(...v), mean = v.reduce((a, b) => a + b, 0) / v.length; return [Math.max(10, Math.ceil(min * 1.25 / D.RTP)), Math.floor(mean / D.RTP)]; };
+  E.labRange = items => { const v = items.map(i => i.m), min = Math.min(...v), mean = v.reduce((a, b) => a + b, 0) / v.length; return [Math.max(10, Math.ceil(min * 1.25 / D.RTP)), Math.floor(mean / D.RTP)]; };
   E.labOdds = (ids, price) => { const items = ids.map(i => D.I[i]).sort((a, b) => b.v - a.v), t = D.solve(items, price, D.RTP); return t && { items, t }; };
   E.labCase = l => { const ids = l.items.filter(i => D.I[i]); let o = ids.length > 2 && E.labOdds(ids, l.price); if (!o && ids.length > 2) { const [a, b] = E.labRange(ids.map(i => D.I[i])); l.price = Math.max(a, Math.min(b, l.price)); o = E.labOdds(ids, l.price); } return o && { id: l.id, name: l.name, lab: true, cat: 'lab', price: l.price, col: l.col, shape: l.shape, items: o.items, t: o.t, hero: o.items[0].id }; };
   E.labSave = l => {

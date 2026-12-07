@@ -15,33 +15,33 @@ me.achievements|Achievements|Succès
 me.stats|Stats|Stats
 me.fair|Fairness|Équité
 me.settings|Settings|Réglages
-r.common|Common|Commun
-r.uncommon|Uncommon|Peu commun
-r.rare|Rare|Rare
-r.epic|Epic|Épique
-r.legendary|Legendary|Légendaire
-r.mythic|Mythic|Mythique
-w.pristine|Pristine|Impeccable
-w.clean|Clean|Propre
-w.used|Used|Usé
-w.worn|Worn|Abîmé
-w.battered|Battered|Ravagé
+r.common|Industrial|Industriel
+r.uncommon|Mil-Spec|Militaire
+r.rare|Restricted|Restreint
+r.epic|Classified|Classifié
+r.legendary|Covert|Secret
+r.mythic|Rare special|Rare spécial
+w.fn|Factory New|Neuve
+w.mw|Minimal Wear|Très peu usée
+w.ft|Field-Tested|Testée sur le terrain
+w.ww|Well-Worn|Usée
+w.bs|Battle-Scarred|Marquée par les combats
 cl.pistol|Pistols|Pistolets
 cl.smg|SMGs|Mitraillettes
 cl.heavy|Heavy|Lourdes
 cl.rifle|Rifles|Fusils
 cl.sniper|Snipers|Snipers
-cl.blade|Blades|Lames
+cl.blade|Knives|Couteaux
 cl.gloves|Gloves|Gants
 cat.budget|Small change|Petits prix
-cat.themes|Collections|Collections
+cat.themes|Official cases|Caisses officielles
 cat.classes|By weapon|Par arme
 cat.premium|Premium|Premium
 cat.longshot|Long shots|Coups de chance
 cat.lab|Your cases|Vos caisses
 cat.fav|Favourites|Favoris
 catd.budget|Cheap cases to warm up|Des caisses pas chères pour commencer
-catd.themes|Twelve items each. Fill the album to earn a bonus|Douze objets chacune. Complétez l'album pour un bonus
+catd.themes|Every Counter-Strike case. Fill the album to earn a bonus|Toutes les caisses Counter-Strike. Complétez l'album pour un bonus
 catd.classes|Pick the weapon you want|Choisissez votre arme
 catd.premium|For big balances|Pour les gros soldes
 catd.longshot|One big prize, slim odds|Un gros lot, peu de chances
@@ -94,8 +94,9 @@ soldn|{0} items sold for {1}|{0} objets vendus pour {1}
 keep|Keep|Garder
 total|Total|Total
 new|New|Nouveau
-prime|Prime|Prime
-prime.s|Prime items are worth double. One drop in twenty.|Les objets Prime valent le double. Un tirage sur vingt.
+prime|StatTrak|StatTrak
+prime.s|One drop in ten, with its own price|Un tirage sur dix, avec son propre prix
+moved|Real skins are here. Your old items became tokens.|Les vrais skins sont là. Vos anciens objets sont devenus des jetons.
 in|in {0}|dans {0}
 needlvl|Level {0}|Niveau {0}
 level|Level|Niveau
@@ -200,9 +201,9 @@ q.bwin|Win {0} battles|Gagner {0} duels
 q.upg|Try {0} upgrades|Tenter {0} upgrades
 q.upgwin|Win {0} upgrades|Réussir {0} upgrades
 q.contract|Sign {0} contracts|Signer {0} contrats
-q.rare|Get {0} items of Rare or better|Obtenir {0} objets Rares ou mieux
+q.rare|Get {0} items of Restricted or better|Obtenir {0} objets Restreints ou mieux
 q.sell|Sell {0} items|Vendre {0} objets
-q.themes|Open {0} collection cases|Ouvrir {0} caisses de collection
+q.themes|Open {0} official cases|Ouvrir {0} caisses officielles
 q.neu|Find {0} new album items|Trouver {0} nouveaux objets d'album
 q.done|Quest done|Quête terminée
 a.open1|First case|Première caisse
@@ -214,8 +215,8 @@ a.leg|Red alert|Alerte rouge
 a.myth|Golden hour|Heure dorée
 a.x10|Tenfold|Fois dix
 a.x100|Jackpot|Jackpot
-a.prime1|In prime form|En pleine forme
-a.prime50|Prime time|Heure de pointe
+a.prime1|Counting kills|Compteur lancé
+a.prime50|Kill counter|Compteur plein
 a.bw1|First blood|Premier sang
 a.bw25|Brawler|Bagarreur
 a.bw100|Champion|Champion
@@ -226,7 +227,7 @@ a.ct1|Signed|Signé
 a.ct25|Lawyer|Avocat
 a.col25|Collector|Collectionneur
 a.col50|Curator|Conservateur
-a.col100|Full album|Album complet
+a.col100|Museum|Musée
 a.rich1|Comfortable|À l'aise
 a.rich2|Wealthy|Fortuné
 a.rich3|Tycoon|Magnat
@@ -236,7 +237,7 @@ a.lv25|Veteran|Vétéran
 ad.opened|Open {0} cases|Ouvrir {0} caisses
 ad.bestR|Get an item of rarity: {0}|Obtenir un objet de rareté : {0}
 ad.bestX|Get an item worth {0} times its case|Obtenir un objet valant {0} fois sa caisse
-ad.primes|Get {0} Prime items|Obtenir {0} objets Prime
+ad.primes|Get {0} StatTrak items|Obtenir {0} objets StatTrak
 ad.bwins|Win {0} battles|Gagner {0} duels
 ad.upwins|Win {0} upgrades|Réussir {0} upgrades
 ad.uplow|Win an upgrade at 10% or less|Réussir un upgrade à 10 % ou moins
@@ -303,11 +304,12 @@ se.reset.s|Your balance, items and progress will be erased.|Votre solde, vos obj
 se.imported|Save loaded|Sauvegarde chargée
 se.badfile|This file is not a Casecade save|Ce fichier n'est pas une sauvegarde Casecade
 se.about.s|Case opening with play tokens. No real money, nothing to buy, nothing to cash out.|Ouverture de caisses avec des jetons fictifs. Pas d'argent réel, rien à acheter, rien à retirer.
+se.valve|Unofficial fan project, not affiliated with Valve. Counter-Strike skins and images belong to Valve. Market prices from {0}.|Projet de fan non officiel, non affilié à Valve. Les skins et images Counter-Strike appartiennent à Valve. Prix du marché du {0}.
 se.ver|Version {0}|Version {0}
 cancel|Cancel|Annuler
 erase|Erase|Effacer
 close|Close|Fermer
-foot|Play tokens only. No real money.|Jetons fictifs uniquement. Pas d'argent réel.
+foot|Play tokens only. No real money. Not affiliated with Valve.|Jetons fictifs uniquement. Pas d'argent réel. Non affilié à Valve.
 lab.s|Choose the items, set the price. The odds follow, with the same return as every other case.|Choisissez les objets, fixez le prix. Les chances suivent, avec le même retour que les autres caisses.
 lab.new|New case|Nouvelle caisse
 lab.name|Case name|Nom de la caisse
@@ -335,6 +337,6 @@ fav|Favourite|Favori
   const en = {}, fr = {};
   L.trim().split('\n').forEach(l => { const [k, a, b] = l.split('|'); en[k] = a; fr[k] = b; });
   CC.lang = () => CC.E.s && CC.E.s.opt.lang || (/^fr/i.test(navigator.language) ? 'fr' : 'en');
-  CC.t = (k, ...v) => { let s = (CC.lang() === 'fr' ? fr : en)[k]; if (s === undefined) s = k; s = s.replace(/\{(\d)\}/g, (_, i) => v[i]); return v[0] === 1 ? s.replace(/(^|\s)1 ((?:Prime )?[^\s\d]+?)s(?=\s|$)/, (_, a, w) => a + '1 ' + w) : s; };
+  CC.t = (k, ...v) => { let s = (CC.lang() === 'fr' ? fr : en)[k]; if (s === undefined) s = k; s = s.replace(/\{(\d)\}/g, (_, i) => v[i]); return v[0] === 1 ? s.replace(/(^|\s)1 ((?:StatTrak )?[^\s\d]+?)s(?=\s|$)/, (_, a, w) => a + '1 ' + w) : s; };
   CC.TXT = { en, fr };
 })();

@@ -2,13 +2,13 @@ const D = require('../src/data.js'), E = require('../src/engine.js');
 const runs = Number(process.argv[2] || 40), days = 30;
 const mem = { getItem: () => null, setItem: () => { } };
 E.rolls = () => [Math.random(), Math.random(), Math.random()];
-const outs = c => { const o = []; c.items.forEach((i, k) => D.WEAR.forEach((w, j) => { const p = c.t[k] / D.TICKETS * (Math.min(1, w.max) - (j ? D.WEAR[j - 1].max : 0)), v = Math.max(1, Math.round(i.v * w.m)); o.push([v, p * (1 - D.PRIME_P)], [v * D.PRIME_M, p * D.PRIME_P]); })); return o.sort((a, b) => a[0] - b[0]); };
+const outs = c => { const o = []; c.items.forEach((i, k) => D.outs(i).forEach(([v, p]) => o.push([v, p * c.t[k] / D.TICKETS]))); return o.sort((a, b) => a[0] - b[0]); };
 const P = x => (x * 100).toFixed(1).padStart(6);
 console.log('case'.padEnd(12), 'price'.padStart(8), 'return profit  x0.25   x5  median');
 for (const c of D.CASES) {
   const o = outs(c), at = f => o.reduce((a, [v, p]) => a + (f(v / c.price) ? p : 0), 0); let acc = 0, med = 0;
   for (const [v, p] of o) { acc += p; if (acc >= 0.5) { med = v / c.price; break; } }
-  console.log(c.id.padEnd(12), (c.price / 100).toFixed(2).padStart(8), P(o.reduce((a, [v, p]) => a + v * p, 0) / c.price), P(at(x => x >= 1)), P(at(x => x < 0.25)), P(at(x => x >= 5)), P(med));
+  console.log(c.name.slice(0, 18).padEnd(19), String(c.items.length).padStart(2), P(c.items.reduce((a, i, k) => a + (i.r === 5 ? c.t[k] / D.TICKETS : 0), 0)), c.items[0].v / 100 | 0, (c.price / 100).toFixed(2).padStart(8), P(o.reduce((a, [v, p]) => a + v * p, 0) / c.price), P(at(x => x >= 1)), P(at(x => x < 0.25)), P(at(x => x >= 5)), P(med));
 }
 const rn = Date.now, marks = [1, 3, 7, 14, 30], res = {}; marks.forEach(m => res[m] = []);
 let broke = 0;

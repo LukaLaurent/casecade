@@ -29,7 +29,7 @@
     const it = D.I[x.i], w = x.f === undefined ? -1 : E.wear(x.f), v = o.v !== undefined ? o.v : w >= 0 ? E.val(x) : it.v;
     const tag = o.act ? 'button' : 'div';
     return `<${tag} class="it r${it.r} ${o.cls || ''} ${x.p ? 'prime' : ''}" ${o.act ? `data-a="${o.act}" type="button"` : ''}>
-      <span class="it-top">${o.top !== undefined ? o.top : w >= 0 ? `<small>${t('w.' + D.WEAR[w].id)}</small>` : `<small>${t('r.' + D.RAR[it.r])}</small>`}${x.p ? `<em class="pz" title="${t('prime.s')}">${ic('star')}<span>${t('prime')}</span></em>` : x.nw && o.nw ? `<em class="nz">${t('new')}</em>` : ''}${x.k ? ic('lock', 'lk') : ''}</span>
+      <span class="it-top">${o.top !== undefined ? o.top : w >= 0 ? `<small title="${t('w.' + D.WEAR[w].id)}">${D.WEAR[w].id.toUpperCase()}</small>` : `<small>${t('r.' + D.RAR[it.r])}</small>`}${x.p ? `<em class="pz" title="${t('prime.s')}">${ic('star')}<span>${t('prime')}</span></em>` : x.nw && o.nw ? `<em class="nz">${t('new')}</em>` : ''}${x.k ? ic('lock', 'lk') : ''}</span>
       ${Art.img(x.i)}
       <span class="it-n"><small>${it.wn}</small><b>${it.name}</b></span>
       ${o.noprice ? '' : `<span class="it-p">${o.foot || pr(v)}</span>`}${o.extra || ''}</${tag}>`;
@@ -38,7 +38,7 @@
   U.caseCard = (c, o = {}) => {
     const fav = E.s.fav.includes(c.id), hot = E.hot().id === c.id, poor = c.price > E.s.bal;
     return `<a class="cc" href="#/case/${c.id}" style="--a:${c.col[0]};--b:${c.col[1]}">
-      ${hot ? `<span class="chip hotc">${ic('bolt')}${t('hot')}</span>` : c.set ? `<span class="chip">${c.items.filter(i => E.s.seen[i.id]).length}/${c.items.length}</span>` : ''}
+      ${hot ? `<span class="chip hotc">${ic('bolt')}${t('hot')}</span>` : c.set ? (l => `<span class="chip">${l.filter(i => E.s.seen[i.id]).length}/${l.length}</span>`)(D.SETS.find(s => s.id === c.set).items) : ''}
       ${c.free ? '' : `<button class="fv ${fav ? 'on' : ''}" data-a="fav|${c.id}" aria-label="${t('fav')}" aria-pressed="${fav}" type="button">${ic('star')}</button>`}
       ${Art.caseArt(c)}<b class="cc-n">${U.esc(c.name)}</b><span class="cc-p ${poor ? 'poor' : ''}">${c.free ? t('open') : pr(c.price)}</span></a>`;
   };
@@ -127,7 +127,7 @@
     const c = E.claimable(), a = E.achReady(); $('#rwb').textContent = c || ''; $('#meb').textContent = a || '';
     if (U.hold) return;
     cancelAnimationFrame(anim); clearTimeout(U.balT);
-    if (now || shown === null) { shown = s.bal; b.textContent = num(shown); return; }
+    if (now || shown === null || !b.textContent) { shown = s.bal; b.textContent = num(shown); return; }
     if (shown === s.bal) return;
     const from = shown, to = s.bal, t0 = performance.now(); b.parentNode.classList.remove('up', 'down'); void b.offsetWidth; b.parentNode.classList.add(to > from ? 'up' : 'down');
     const f = () => { const k = Math.min(1, (performance.now() - t0) / 500); shown = Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3))); b.textContent = num(shown); if (k < 1) anim = requestAnimationFrame(f); };
@@ -137,6 +137,7 @@
     U.top(); const ev = E.events.splice(0);
     for (const e of ev) {
       if (e.k === 'level') { U.toast(t('lvlup', e.l), 'crown', 'gold'); U.snd('up'); }
+      if (e.k === 'moved') U.toast(t('moved'), 'market', 'gold');
       if (e.k === 'ach') U.toast(`${t('ach.done')}: ${t('a.' + e.id)}`, 'achievements', 'gold');
       if (e.k === 'quest') U.toast(`${t('q.done')}`, 'rewards', 'gold');
     }

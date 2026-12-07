@@ -120,3 +120,10 @@ input[type="range"] { appearance: none; height: 24px; background: none; cursor: 
 }
 @media (max-width: 400px) { .logo b { display: none; } .seg button { padding: 7px 10px; } .days { gap: 6px; } }
 @media (prefers-reduced-motion: reduce) { * { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+
+.art { object-fit: contain; aspect-ratio: 412/214; }
+.cart.real .cart-box { left: 4%; width: 92%; }
+.mini-c .cart.real .cart-box, .bc .cart.real .cart-box { left: 0; width: 100%; }
+.aimg { width: 44px; height: 33px; object-fit: contain; }
+.it .art { aspect-ratio: 1.5; margin: 0 0 2px; }
+.lv-i .art, .rt .art, .ou .art, .pd .art, .stki .art, .sl .art { aspect-ratio: 1.45; }

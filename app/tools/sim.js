@@ -12,7 +12,7 @@ for (const c of D.CASES.concat(D.FREE)) {
 assert.equal(new Set(D.ITEMS.map(i => i.wn + i.name)).size, D.ITEMS.length);
 const s = E.s; s.bal = 1e12;
 const out = [];
-for (const id of ['mixed', 'neon', 'fullauto', 'blackout', 's5b']) {
+for (const id of ['mixed', D.SETS[0].id, 'fullauto', 'blackout', 's5b']) {
   let v = 0, n = 0;
   for (let k = 0; k < N / 10; k++) { const r = E.open(id, 10); v += r.reduce((a, x) => a + E.val(x), 0); n += 10; s.inv = []; }
   out.push([id, (v / n / D.C[id].price).toFixed(3)]);
@@ -20,15 +20,15 @@ for (const id of ['mixed', 'neon', 'fullauto', 'blackout', 's5b']) {
 console.log('case return', out.map(x => x.join(' ')).join(', '));
 for (const o of [{ mode: 'ffa', seats: 2, rule: 'high' }, { mode: 'ffa', seats: 4, rule: 'low' }, { mode: 'ffa', seats: 3, rule: 'high' }, { mode: 'team', seats: 4, rule: 'high' }]) {
   let w = 0, p = 0, c = 0;
-  for (let k = 0; k < N; k++) { const b0 = s.bal; const r = E.battle(Object.assign({ cases: ['mixed', 'dune', 'spray'] }, o)); const tot = r.groups.map(g => g.reduce((a, x) => a + r.rounds.reduce((y, q) => y + q[x].v, 0), 0)); assert.equal(tot[r.win], Math[o.rule === 'low' ? 'min' : 'max'](...tot)); w += r.won; p += r.paid; c += r.cost; s.inv = []; }
+  for (let k = 0; k < N; k++) { const b0 = s.bal; const r = E.battle(Object.assign({ cases: ['mixed', D.SETS[3].id, 'spray'] }, o)); const tot = r.groups.map(g => g.reduce((a, x) => a + r.rounds.reduce((y, q) => y + q[x].v, 0), 0)); assert.equal(tot[r.win], Math[o.rule === 'low' ? 'min' : 'max'](...tot)); w += r.won; p += r.paid; c += r.cost; s.inv = []; }
   console.log('battle', o.mode, o.seats, o.rule, 'wins', (w / N).toFixed(3), 'return', (p / c).toFixed(3));
 }
 let wins = 0, exp = 0;
-for (let k = 0; k < N; k++) { const r = E.upgrade([], 1000, 'relic-0'); wins += r.win; exp += r.p; s.inv = []; }
+for (let k = 0; k < N; k++) { const r = E.upgrade([], 1000, D.BYVAL.find(i => i.v > 5000).id); wins += r.win; exp += r.p; s.inv = []; }
 console.log('upgrade wins', wins, 'expected', exp.toFixed(0));
 for (const sum of [100, 1000, 10000, 50000]) {
   const pool = E.contractPool(sum); assert(pool, 'pool ' + sum);
-  console.log('contract', sum, 'return', (pool.items.reduce((a, i, k) => a + i.v * D.MEAN * pool.t[k] / D.TICKETS, 0) / sum).toFixed(3), pool.items.length);
+  console.log('contract', sum, 'return', (pool.items.reduce((a, i, k) => a + i.m * pool.t[k] / D.TICKETS, 0) / sum).toFixed(3), pool.items.length);
 }
 E.init(mem); const z = E.s; let day = 0, lows = 0;
 const t0 = Date.now(); let now = t0; const rn = Date.now; Date.now = () => now;
