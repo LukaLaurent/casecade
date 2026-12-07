@@ -18,9 +18,9 @@ for (const id of ['mixed', 'neon', 'fullauto', 'blackout', 's5b']) {
   out.push([id, (v / n / D.C[id].price).toFixed(3)]);
 }
 console.log('case return', out.map(x => x.join(' ')).join(', '));
-for (const o of [{ mode: 'ffa', seats: 2, rule: 'high' }, { mode: 'ffa', seats: 4, rule: 'low' }, { mode: 'ffa', seats: 3, rule: 'last' }, { mode: 'team', seats: 4, rule: 'high' }]) {
+for (const o of [{ mode: 'ffa', seats: 2, rule: 'high' }, { mode: 'ffa', seats: 4, rule: 'low' }, { mode: 'ffa', seats: 3, rule: 'high' }, { mode: 'team', seats: 4, rule: 'high' }]) {
   let w = 0, p = 0, c = 0;
-  for (let k = 0; k < N; k++) { const b0 = s.bal; const r = E.battle(Object.assign({ cases: ['mixed', 'dune', 'spray'] }, o)); w += r.won; p += r.paid; c += r.cost; s.inv = []; }
+  for (let k = 0; k < N; k++) { const b0 = s.bal; const r = E.battle(Object.assign({ cases: ['mixed', 'dune', 'spray'] }, o)); const tot = r.groups.map(g => g.reduce((a, x) => a + r.rounds.reduce((y, q) => y + q[x].v, 0), 0)); assert.equal(tot[r.win], Math[o.rule === 'low' ? 'min' : 'max'](...tot)); w += r.won; p += r.paid; c += r.cost; s.inv = []; }
   console.log('battle', o.mode, o.seats, o.rule, 'wins', (w / N).toFixed(3), 'return', (p / c).toFixed(3));
 }
 let wins = 0, exp = 0;

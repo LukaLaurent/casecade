@@ -189,7 +189,7 @@
     if (s.bal < cost || !cs.length) return null;
     s.bal -= cost; s.st.spent += cost; s.st.battles++; quest('battle');
     const rounds = cs.map(c => Array.from({ length: seats }, () => { const d = drawCase(c); return Object.assign(d, { v: E.val(d) }); }));
-    const score = k => o.rule === 'last' ? rounds[rounds.length - 1][k].v : rounds.reduce((a, r) => a + r[k].v, 0);
+    const score = k => rounds.reduce((a, r) => a + r[k].v, 0);
     const team = o.mode === 'team', groups = team ? [[0, 1], [2, 3]] : Array.from({ length: seats }, (_, k) => [k]);
     const gs = groups.map(g => g.reduce((a, k) => a + score(k), 0)), best = o.rule === 'low' ? Math.min(...gs) : Math.max(...gs);
     const tied = gs.map((v, k) => v === best ? k : -1).filter(k => k >= 0);

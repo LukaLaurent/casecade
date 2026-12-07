@@ -1,6 +1,6 @@
 (function (root) {
   const D = {};
-  D.VERSION = '1.1.0';
+  D.VERSION = '1.1.1';
   D.RTP = 0.95;
   D.TICKETS = 1000000;
   D.RAR = ['common', 'uncommon', 'rare', 'epic', 'legendary', 'mythic'];

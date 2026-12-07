@@ -161,10 +161,8 @@ bt.add.s|Pick up to 12|12 au maximum
 bt.start|Start for {0}|Lancer pour {0}
 bt.high|Classic|Classique
 bt.low|Underdog|Outsider
-bt.last|Last case|Dernière caisse
-bt.high.s|Highest total wins|Le plus haut total gagne
-bt.low.s|Lowest total wins|Le plus bas total gagne
-bt.last.s|Only the last round counts|Seule la dernière manche compte
+bt.high.s|Highest total over all cases wins|Le plus haut total sur toutes les caisses gagne
+bt.low.s|Lowest total over all cases wins|Le plus bas total sur toutes les caisses gagne
 bt.m2|1 v 1|1 v 1
 bt.m3|3 players|3 joueurs
 bt.m4|4 players|4 joueurs

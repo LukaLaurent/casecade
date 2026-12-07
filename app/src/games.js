@@ -56,11 +56,11 @@
   act.ksell = u => { E.sell([Number(u)]); U.snd('coin'); U.close(); };
 
   const B = { cases: [], mode: '2', rule: 'high', cur: null, gen: 0 };
-  const RULES = ['high', 'low', 'last'], MODES = ['2', '3', '4', 't'];
+  const RULES = ['high', 'low'], MODES = ['2', '3', '4', 't'];
   const conf = () => ({ cases: B.cases.slice(), mode: B.mode === 't' ? 'team' : 'ffa', seats: B.mode === 't' ? 4 : Number(B.mode), rule: B.rule });
   const sum = cs => cs.reduce((a, id) => a + D.C[id].price, 0);
   const group = cs => { const m = []; cs.forEach(id => { const x = m.find(q => q[0] === id); x ? x[1]++ : m.push([id, 1]); }); return m; };
-  const lobby = () => { const b = Math.floor(Date.now() / 120000), out = []; for (let k = 0; k < 8; k++) { let h = D.hash(`lob${b - Math.floor(k / 3)}:${k}`); const nx = n => { h = Math.imul(h ^ (h >>> 15), 2246822519) >>> 0; h ^= h >>> 13; h >>>= 0; return h % n; }; const max = [300, 600, 1200, 2500, 5000, 12000, 45000, 130000][k], pool = D.CASES.filter(c => c.price <= max && c.price > max / 14), n = 1 + nx(5), cs = []; for (let j = 0; j < n; j++) cs.push(pool[nx(pool.length)].id); const mode = MODES[nx(4)]; out.push({ cases: cs, mode: mode === 't' ? 'team' : 'ffa', seats: mode === 't' ? 4 : Number(mode), rule: RULES[nx(6) > 3 ? 1 + nx(2) : 0], bots: Array.from({ length: 3 }, () => D.BOTS[nx(D.BOTS.length)]).filter((x, i, a) => a.indexOf(x) === i) }); } return out; };
+  const lobby = () => { const b = Math.floor(Date.now() / 120000), out = []; for (let k = 0; k < 8; k++) { let h = D.hash(`lob${b - Math.floor(k / 3)}:${k}`); const nx = n => { h = Math.imul(h ^ (h >>> 15), 2246822519) >>> 0; h ^= h >>> 13; h >>>= 0; return h % n; }; const max = [300, 600, 1200, 2500, 5000, 12000, 45000, 130000][k], pool = D.CASES.filter(c => c.price <= max && c.price > max / 14), n = 1 + nx(5), cs = []; for (let j = 0; j < n; j++) cs.push(pool[nx(pool.length)].id); const mode = MODES[nx(4)]; out.push({ cases: cs, mode: mode === 't' ? 'team' : 'ffa', seats: mode === 't' ? 4 : Number(mode), rule: RULES[nx(5) ? 0 : 1], bots: Array.from({ length: 3 }, () => D.BOTS[nx(D.BOTS.length)]).filter((x, i, a) => a.indexOf(x) === i) }); } return out; };
   const modeName = o => o.mode === 'team' ? t('bt.mt') : t('bt.m' + o.seats);
   let LOB = [];
   const caseStack = (cs, max = 6) => `<span class="cst">${group(cs).slice(0, max).map(([id, n]) => `<span title="${esc(D.C[id].name)}"><img src="${Art.caseUrl(D.C[id])}" alt="${esc(D.C[id].name)}">${n > 1 ? `<i>${n}</i>` : ''}</span>`).join('')}</span>`;
@@ -103,7 +103,7 @@
       const dur = B.skip ? 30 : fast ? 900 : 3000;
       await Promise.all(r.rounds[q].map((d, k) => U.reel($(`#pl${k} .rh`), U.filler(c, B.skip ? 8 : 30, B.skip ? 5 : 25, d.i), B.skip ? 5 : 25, { vert: true, dur, tick: k === 0 && !B.skip })));
       if (dead()) return; let best = 0;
-      r.rounds[q].forEach((d, k) => { tot[k] = o.rule === 'last' ? d.v : tot[k] + d.v; pot += d.v; best = Math.max(best, D.I[d.i].r); $(`#pl${k} .tot`).innerHTML = pr(tot[k]); $(`#pl${k} .pdr`).insertAdjacentHTML('beforeend', `<div class="pd r${D.I[d.i].r}" title="${D.I[d.i].wn} ${D.I[d.i].name}">${Art.img(d.i)}<small>${num(d.v)}</small></div>`); });
+      r.rounds[q].forEach((d, k) => { tot[k] += d.v; pot += d.v; best = Math.max(best, D.I[d.i].r); $(`#pl${k} .tot`).innerHTML = pr(tot[k]); $(`#pl${k} .pdr`).insertAdjacentHTML('beforeend', `<div class="pd r${D.I[d.i].r}" title="${D.I[d.i].wn} ${D.I[d.i].name}">${Art.img(d.i)}<small>${num(d.v)}</small></div>`); });
       $('#bpot').innerHTML = pr(pot); if (!B.skip) U.snd('w' + Math.min(3, best));
       const gs = r.groups.map(x => x.reduce((a, k) => a + tot[k], 0)), lead = o.rule === 'low' ? Math.min(...gs) : Math.max(...gs); r.groups.forEach((x, i) => x.forEach(k => $(`#pl${k}`).classList.toggle('lead', gs[i] === lead)));
       if (!B.skip) await wait(fast ? 350 : 900);
