@@ -150,11 +150,13 @@
     },
     mount: () => { if (!B.cur) return; const g = ++B.gen; B.skip = false; U.hold = true; Art.preload([...new Set(B.cur.o.cases.flatMap(id => D.C[id].items.map(i => i.id)))]); run(g); return () => { B.gen++; U.hold = false; U.flush(); }; }
   };
-  act.bskip = () => { B.skip = true; $$('.arena .rh').forEach(h => h._skip && h._skip()); };
+  act.bskip = () => { B.skip = true; $$('.arena .rh').forEach(h => h._skip && h._skip()); if (B.now) B.now(); };
+  const nap = ms => Promise.race([wait(ms), new Promise(q => { B.now = q; })]);
+  U.skips.push(() => { const b = $('#bskip'); if (!b || b.style.visibility === 'hidden') return false; act.bskip(); return true; }, () => { const h = $('#kr'); if (!h || !h._skip || !K.busy || $('#kres').innerHTML) return false; h._skip(); return true; });
   const run = async g => {
     const { o, r } = B.cur, n = r.rounds[0].length, tot = Array(n).fill(0), dead = () => g !== B.gen, fast = E.s.opt.fast; let pot = 0;
-    for (let k = 1; k < n; k++) { if (!B.skip) await wait(fast ? 180 : 450); if (dead()) return; $(`#pl${k} .ready`).innerHTML = ic('check'); U.snd('click'); }
-    if (!B.skip) await wait(fast ? 200 : 600);
+    for (let k = 1; k < n; k++) { if (!B.skip) await nap(fast ? 180 : 450); if (dead()) return; $(`#pl${k} .ready`).innerHTML = ic('check'); U.snd('click'); }
+    if (!B.skip) await nap(fast ? 200 : 600);
     for (let q = 0; q < r.rounds.length; q++) {
       if (dead()) return; const c = D.C[o.cases[q]]; $('#brn').textContent = t('bt.round', q + 1, r.rounds.length); $$('#brs span').forEach((e, k) => { e.classList.toggle('on', k === q); e.classList.toggle('past', k < q); });
       const sp = $$('#brs span')[q]; sp.parentNode.scrollLeft = sp.offsetLeft - sp.parentNode.clientWidth / 2 + 30;
@@ -164,7 +166,7 @@
       r.rounds[q].forEach((d, k) => { tot[k] += d.v; pot += d.v; best = Math.max(best, D.I[d.i].r); $(`#pl${k} .tot`).innerHTML = pr(tot[k]); $(`#pl${k} .pdr`).insertAdjacentHTML('beforeend', `<div class="pd r${D.I[d.i].r}" title="${D.I[d.i].wn} ${D.I[d.i].name}">${Art.img(d.i)}<small>${num(d.v)}</small></div>`); });
       $('#bpot').innerHTML = pr(pot); if (!B.skip) U.snd('w' + Math.min(3, best));
       const gs = r.groups.map(x => x.reduce((a, k) => a + tot[k], 0)), lead = Math.max(...gs); r.groups.forEach((x, i) => x.forEach(k => $(`#pl${k}`).classList.toggle('lead', gs[i] === lead)));
-      if (!B.skip) await wait(fast ? 350 : 900);
+      if (!B.skip) await nap(fast ? 350 : 900);
     }
     if (dead()) return; $$('.pl').forEach((e, k) => { e.classList.remove('lead'); e.classList.add(r.winners.includes(k) ? 'winner' : 'loser'); });
     $('#bskip').style.visibility = 'hidden'; $$('#brs span').forEach(e => e.classList.add('past')); U.hold = false;
@@ -188,9 +190,39 @@
     html: k => {
       if (k === 'edit' && Z) return `<div class="chd"><a class="btn ghost" href="#/lab">${ic('back')}${t('back')}</a><h1>${Z.id ? t('lab.edit') : t('lab.new')}</h1><button class="btn pri" data-a="zsave" type="button">${t('lab.save')}</button></div><div class="zw"><section class="panel"><div class="kv"><label class="fld"><small>${t('lab.name')}</small><input id="zn" maxlength="22" value="${esc(Z.name)}" placeholder="${t('lab.default')}"></label><div><small>${t('lab.color')}</small><div class="cols">${COLS.map((c, i) => `<button type="button" class="${Z.col[0] === c[0] ? 'on' : ''}" aria-label="${t('lab.color')} ${i + 1}" aria-pressed="${Z.col[0] === c[0]}" style="--a:${c[0]};--b:${c[1]}" data-a="zcol|${i}"></button>`).join('')}</div></div><div><small>${t('lab.shape')}</small><div class="shp">${SHAPES.map(s => `<button type="button" class="${Z.shape === s ? 'on' : ''}" aria-label="${s}" aria-pressed="${Z.shape === s}" data-a="zshape|${s}"><img src="${Art.caseUrl({ col: Z.col, shape: s })}" alt=""></button>`).join('')}</div></div><label class="fld"><small>${t('lab.price')}</small><input id="zk" type="range" min="0" max="1" step="0.01" value="${Z.k}"><span class="rl"><small>${t('lab.safe')}</small><small>${t('lab.risk')}</small></span></label></div><div id="zside">${zSide()}</div></section><section class="panel"><h2>${t('lab.items')}<small>${t('lab.items.s')}</small></h2><div class="bar tight"><label class="srch">${ic('search')}<input id="zq" type="search" placeholder="${t('search')}" aria-label="${t('search')}" value="${esc(ZF.q)}"></label>${U.sel('zc', ZF.cls, [['all', t('type')], ...D.CLASSES.map(c => [c, t('cl.' + c)])], t('type'))}</div><div id="zgrid">${zGrid()}</div></section></div>`;
       const l = E.s.labs;
-      return U.head(t('nav.lab'), t('lab.s'), `<button class="btn pri" data-a="znew" type="button">${ic('plus')}${t('lab.new')}</button>`) + (l.length ? `<div class="cgrid">${l.map(x => `<div class="zc">${U.caseCard(D.C[x.id])}<div class="row"><button class="btn sm" data-a="zedit|${x.id}" type="button">${t('lab.edit')}</button><button class="btn sm danger" data-a="zdel|${x.id}" type="button">${t('lab.del')}</button></div></div>`).join('')}</div>` : U.empty(t('lab.empty'), t('lab.empty.s')));
+      return U.head(t('nav.lab'), t('lab.s'), `<button class="btn pri" data-a="znew" type="button">${ic('plus')}${t('lab.new')}</button>`) + (l.length ? `<div class="cgrid">${l.map(x => `<div class="zc">${U.caseCard(D.C[x.id])}<div class="row"><button class="btn sm" data-a="zedit|${x.id}" type="button">${t('lab.edit')}</button><button class="btn sm" data-a="zshare|${x.id}" type="button">${ic('share')}${t('sh.b')}</button><button class="btn sm danger" data-a="zdel|${x.id}" type="button">${t('lab.del')}</button></div></div>`).join('')}</div>` : U.empty(t('lab.empty'), t('lab.empty.s')));
     },
     mount: (m, k) => { if (k === 'edit' && !Z) { location.hash = '#/lab'; return; } if (k !== 'edit') return; $('#zn').oninput = e => { Z.name = e.target.value; }; $('#zk').oninput = e => { Z.k = Number(e.target.value); $('#zside').innerHTML = zSide(); }; $('#zq').oninput = e => { ZF.q = e.target.value; ZF.n = 48; $('#zgrid').innerHTML = zGrid(); }; $('#zc').onchange = e => { ZF.cls = e.target.value; ZF.n = 48; $('#zgrid').innerHTML = zGrid(); }; }
+  };
+  const pack = l => { const s = new TextEncoder().encode(JSON.stringify([1, l.name, l.by || E.s.name || '', l.price, l.k, Math.max(0, COLS.findIndex(c => c[0] === l.col[0])), Math.max(0, SHAPES.indexOf(l.shape)), l.items])); return btoa(String.fromCharCode(...s)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+  const unpack = code => {
+    try {
+      const a = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(code.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))));
+      const [v, name, by, price, k, col, shape, items] = a;
+      if (v !== 1 || typeof name !== 'string' || !name.trim() || typeof by !== 'string' || !Number.isSafeInteger(price) || price < 1 || !COLS[col] || !SHAPES[shape] || !Array.isArray(items) || items.length > 16) return null;
+      const ids = [...new Set(items)].filter(i => Object.hasOwn(D.I, i)), l = { id: 'shared', name: name.trim().slice(0, 22), by: by.trim().slice(0, 14), price, k: k >= 0 && k <= 1 ? k : 0.35, col: COLS[col], shape: SHAPES[shape], items: ids }, c = E.labCase(l);
+      return c && { l, c };
+    } catch (e) { return null; }
+  };
+  const same = l => E.s.labs.find(x => x.name === l.name && x.price === l.price && x.items.slice().sort().join() === l.items.slice().sort().join());
+  act.zshare = async id => {
+    const l = E.s.labs.find(x => x.id === id); if (!l) return;
+    const url = location.origin + location.pathname + '#/shared/' + pack(l);
+    if (navigator.share && matchMedia('(pointer: coarse)').matches) { try { await navigator.share({ title: l.name, text: t('sh.msg', l.name), url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+    try { await navigator.clipboard.writeText(url); U.toast(t('sh.ok'), 'check', 'gold'); } catch (e) { U.modal(`<h2>${t('sh.b')}</h2><p class="mut">${t('sh.copy')}</p><label class="fld"><input id="shu" readonly value="${esc(url)}"></label>`, 'sm'); $('#shu').select(); }
+  };
+  P.shared = {
+    html: code => {
+      const s = unpack(code || ''); if (!s) return U.empty(t('sh.bad'), t('sh.bad.s'), `<a class="btn" href="#/">${t('browse')}</a>`);
+      const { l, c } = s;
+      return `<div class="cpage" style="--a:${c.col[0]};--b:${c.col[1]}"><div class="chd"><a class="btn ghost" href="#/">${ic('back')}${t('back')}</a><h1>${esc(c.name)}</h1><span></span></div>${l.by ? `<p class="mut shby">${t('sh.by', esc(l.by))}</p>` : ''}<div class="stage"><div class="idle">${Art.caseArt(c)}</div></div><div class="ctl"><button class="btn pri lg" data-a="zadd" type="button">${t(same(l) ? 'sh.see' : 'sh.add')} ${pr(c.price)}</button></div><section class="cont"><h2>${t('contents')}</h2><div class="facts"><span>${t('profitodds')} <b>${U.pct(E.profitOdds(c))}</b></span><span>${t('best')} ${pr(c.items[0].v)}</span></div><div class="igrid">${c.items.map((i, k) => U.item({ i: i.id }, { act: 'info|' + i.id, top: `<small class="odd">${U.pct(c.t[k] / D.TICKETS)}</small>` })).join('')}</div></section></div>`;
+    }
+  };
+  act.zadd = () => {
+    const s = unpack(U.route()[1] || ''); if (!s) return;
+    const own = same(s.l); if (own) return U.go('#/case/' + own.id);
+    const c = E.labSave(Object.assign({}, s.l, { id: null }), true); if (!c) return;
+    U.toast(t('sh.added')); U.go('#/case/' + c.id); U.flush();
   };
   act.znew = () => { Z = zNew(); U.go('#/lab/edit'); };
   act.zedit = id => { const l = E.s.labs.find(x => x.id === id); Z = Object.assign(zNew(), JSON.parse(JSON.stringify(l))); U.go('#/lab/edit'); };
@@ -199,5 +231,5 @@
   act.zmore = () => { ZF.n += 48; $('#zgrid').innerHTML = zGrid(); };
   act.zcol = i => { Z.col = COLS[Number(i)]; U.render(true); };
   act.zshape = s => { Z.shape = s; U.render(true); };
-  act.zsave = () => { const c = zOk() && E.labSave({ id: Z.id, name: Z.name.trim() || t('lab.default'), items: Z.items.slice(), price: zPrice(), k: Z.k, col: Z.col, shape: Z.shape }); if (!c) return U.toast(t('lab.need'), 'x', 'bad'); U.toast(t('lab.saved', esc(c.name))); Z = null; U.go('#/case/' + c.id); U.flush(); };
+  act.zsave = () => { const c = zOk() && E.labSave({ id: Z.id, name: Z.name.trim() || t('lab.default'), items: Z.items.slice(), price: zPrice(), k: Z.k, col: Z.col, shape: Z.shape, by: Z.by }); if (!c) return U.toast(t('lab.need'), 'x', 'bad'); U.toast(t('lab.saved', esc(c.name))); Z = null; U.go('#/case/' + c.id); U.flush(); };
 })();

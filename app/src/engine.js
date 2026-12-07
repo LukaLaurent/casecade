@@ -240,11 +240,11 @@
   E.labRange = items => { const v = items.map(i => i.m), min = Math.min(...v), mean = v.reduce((a, b) => a + b, 0) / v.length; return [Math.max(10, Math.ceil(min * 1.25 / D.RTP)), Math.floor(mean / D.RTP)]; };
   E.labOdds = (ids, price) => { const items = ids.map(i => D.I[i]).sort((a, b) => b.v - a.v), t = D.solve(items, price, D.RTP); return t && { items, t }; };
   E.labCase = l => { const ids = l.items.filter(i => D.I[i]); let o = ids.length > 2 && E.labOdds(ids, l.price); if (!o && ids.length > 2) { const [a, b] = E.labRange(ids.map(i => D.I[i])); l.price = Math.max(a, Math.min(b, l.price)); o = E.labOdds(ids, l.price); } return o && { id: l.id, name: l.name, lab: true, cat: 'lab', price: l.price, col: l.col, shape: l.shape, items: o.items, t: o.t, hero: o.items[0].id }; };
-  E.labSave = l => {
+  E.labSave = (l, shared) => {
     const s = E.s; l.name = (l.name || '').trim().slice(0, 22); if (!l.name || l.items.length < 3) return null;
     if (!l.id) l.id = 'lab' + Date.now().toString(36);
     const c = E.labCase(l); if (!c) return null;
-    const k = s.labs.findIndex(x => x.id === l.id); if (k >= 0) s.labs[k] = l; else { s.labs.push(l); s.st.labs++; }
+    const k = s.labs.findIndex(x => x.id === l.id); if (k >= 0) s.labs[k] = l; else { s.labs.push(l); if (!shared) s.st.labs++; }
     D.C[l.id] = c; track(); return done(c);
   };
   E.labDel = id => { E.s.labs = E.s.labs.filter(l => l.id !== id); delete D.C[id]; E.save(); };

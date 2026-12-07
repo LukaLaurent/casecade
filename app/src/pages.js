@@ -57,7 +57,7 @@
       if (X.id !== id) { X.res = null; X.id = id; }
       X.busy = false; X.gen++; X.n = D.C[id].free ? 1 : E.s.opt.n || 1; X.res = null;
       const c = D.C[id], win = E.profitOdds(c), fav = E.s.fav.includes(id);
-      return `<div class="cpage" style="--a:${c.col[0]};--b:${c.col[1]}"><div class="chd"><a class="btn ghost" href="${c.free ? '#/rewards' : '#/'}">${ic('back')}${t('back')}</a><h1>${esc(c.name)}</h1>${c.free ? '<span></span>' : `<button class="ib fv2 ${fav ? 'on' : ''}" data-a="fav|${id}" aria-label="${t('fav')}" aria-pressed="${fav}" type="button">${ic('star')}</button>`}</div>
+      return `<div class="cpage" style="--a:${c.col[0]};--b:${c.col[1]}"><div class="chd"><a class="btn ghost" href="${c.free ? '#/rewards' : '#/'}">${ic('back')}${t('back')}</a><h1>${esc(c.name)}</h1>${c.free ? '<span></span>' : `<span class="row nw">${c.lab ? `<button class="ib" data-a="zshare|${id}" aria-label="${t('sh.b')}" title="${t('sh.b')}" type="button">${ic('share')}</button>` : ''}<button class="ib fv2 ${fav ? 'on' : ''}" data-a="fav|${id}" aria-label="${t('fav')}" aria-pressed="${fav}" type="button">${ic('star')}</button></span>`}</div>
         <div class="stage" id="stage"><div class="idle">${Art.caseArt(c)}</div></div><div id="ctl">${ctrl()}</div>
         <section class="cont"><h2>${t('contents')}<small>${t('contents.s')}</small></h2><div class="facts">${c.price ? `<span>${t('profitodds')} <b>${U.pct(win)}</b></span>` : ''}<span>${t('best')} ${pr(c.items[0].v)}</span><span>${t('youropen')} <b>${E.s.st.cases[id] || 0}</b></span></div>
         <div class="igrid">${c.items.map((i, k) => U.item({ i: i.id }, { act: 'info|' + i.id, top: `<small class="odd">${U.pct(c.t[k] / D.TICKETS)}</small>${E.s.seen[i.id] ? ic('check', 'own') : ''}` })).join('')}</div></section></div>`;
@@ -70,19 +70,21 @@
   act.spin = async () => {
     const c = D.C[X.id]; if (X.busy || !c || U.route()[0] !== 'case') return;
     const r = E.open(c.id, X.n); if (!r) return;
-    const gen = ++X.gen; X.busy = true; X.res = r; reC(); U.top(); U.snd('start');
+    const gen = ++X.gen; X.skip = false; X.now = null; X.busy = true; X.res = r; reC(); U.top(); U.snd('start');
     const st = $('#stage'), n = r.length, fast = E.s.opt.fast, calm = matchMedia('(prefers-reduced-motion: reduce)').matches, dur = calm ? 300 : fast ? 1100 : n > 1 ? 4300 : 5200;
     st.className = 'stage run n' + n; st.innerHTML = r.map(() => '<div class="rh"></div>').join(''); if (innerWidth < 760 || st.getBoundingClientRect().top < 0) st.scrollIntoView({ block: 'center', behavior: 'smooth' });
     await Promise.all(r.map((x, k) => U.reel(st.children[k], U.filler(c, 46, 40, x.i), 40, { vert: n > 1, dur: dur + (n > 1 ? k * (fast ? 60 : 160) : 0), tick: k === n - 1 }).then(() => { if (n > 1 && D.I[x.i].r >= 2) U.snd('w' + Math.min(3, D.I[x.i].r)); })));
     if (gen !== X.gen) { U.flush(); return; }
     const top = Math.max(...r.map(x => D.I[x.i].r)); U.celebrate(top); r.forEach(x => U.liveMe(x, c.id));
-    await wait(fast ? 250 : 650); if (gen !== X.gen) { U.flush(); return; }
+    if (!X.skip) await Promise.race([wait(fast ? 250 : 650), new Promise(q => { X.now = q; })]); if (gen !== X.gen) { U.flush(); return; }
     X.busy = false; st.className = 'stage shown n' + n; st.style.setProperty('--rc', D.RCOL[top]); st.innerHTML = resHtml(); reC(); U.flush();
     r.forEach(x => delete x.nw); E.save();
   };
   act.rsell = u => { const o = E.sell([Number(u)]); if (o.n) { U.snd('coin'); $('#stage').innerHTML = resHtml(); reC(); U.flush(); } };
   act.rsellall = () => { const o = E.sell(X.res.map(x => x.u)); if (o.n) { U.snd('coin'); U.toast(t('soldt', num(o.v))); $('#stage').innerHTML = resHtml(); reC(); U.flush(); } };
-  document.addEventListener('click', e => { if (X.busy && e.target.closest('#stage')) $$('#stage .rh').forEach(h => h._skip && h._skip()); });
+  const skip = () => { if (!X.busy || U.route()[0] !== 'case' || $('#modal').classList.contains('on')) return false; X.skip = true; $$('#stage .rh').forEach(h => h._skip && h._skip()); if (X.now) X.now(); return true; };
+  U.skips.push(skip);
+  document.addEventListener('click', e => { if (e.target.closest('#stage')) skip(); });
 
   const W = { w: 2 };
   const infoHtml = id => {

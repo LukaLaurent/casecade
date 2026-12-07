@@ -343,6 +343,24 @@ bt.e.many|You already have 3 battles waiting|Vous avez déjà 3 duels en attente
 bt.e.started|This battle has already started|Ce duel a déjà commencé
 bt.e.gone|This battle no longer exists|Ce duel n'existe plus
 bt.e.net|The server did not answer, try again|Le serveur n'a pas répondu, réessayez
+sh.b|Share|Partager
+sh.msg|Try my case: {0}|Essayez ma caisse : {0}
+sh.ok|Link copied|Lien copié
+sh.copy|Copy this link|Copiez ce lien
+sh.by|Made by {0}|Créée par {0}
+sh.add|Add to my cases|Ajouter à mes caisses
+sh.see|Open my copy|Ouvrir ma copie
+sh.added|Added to your cases|Ajoutée à vos caisses
+sh.bad|This link does not work|Ce lien ne marche pas
+sh.bad.s|It may be cut off. Ask for it again.|Il est peut-être coupé. Redemandez-le.
+gf.k|For everyone|Pour tout le monde
+gf.t|A gift for you!|Un cadeau pour vous !
+gf.go|Collect|Récupérer
+gf.adm|Give to everyone|Donner à tous
+gf.adm.s|Every player gets the gift animation within 30 seconds, or at the next visit.|Chaque joueur voit l'animation du cadeau sous 30 secondes, ou à sa prochaine visite.
+gf.q|{0} tokens for each of the {1} players.|{0} jetons pour chacun des {1} joueurs.
+gf.ok|Sent to {0} players|Envoyé à {0} joueurs
+gf.prev|Preview the animation|Voir l'animation
 adm.t|Admin|Admin
 adm.s|Only you can see this page|Vous seul voyez cette page
 adm.on|Online now|En ligne

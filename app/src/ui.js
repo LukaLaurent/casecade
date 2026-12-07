@@ -11,6 +11,7 @@
     lab: '<path d="M9 3h6M10 3v6l-5.5 9.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3M7.5 15h9"/>',
     rewards: '<path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-2-5-7-4-5 0M12 7c2-5 7-4 5 0"/>',
     me: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 4-7 8-7s8 2 8 7"/>',
+    share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.600 10.500l6.800-4M8.600 13.500l6.800 4"/>',
     menu: '<path d="M4 7h16M4 12h16M4 17h16"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', back: '<path d="M15 5l-7 7 7 7"/>',
     star: '<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9l-5.2 2.8 1-5.9L3.500 9.700l5.900-.800z"/>',
     search: '<circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/>', lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
@@ -182,9 +183,13 @@
     const [k, ...a] = el.dataset.a.split('|'); if (el.closest('a') && el.tagName !== 'A') { ev.preventDefault(); ev.stopPropagation(); }
     if (act[k]) { if (!['close', 'drawer'].includes(k)) U.snd('click'); act[k](...a, el, ev); }
   });
+  U.skips = []; let skipAt = 0;
   document.addEventListener('keydown', ev => {
     if (ev.key === 'Escape') { if ($('#modal').classList.contains('on')) U.close(); else if ($('#drawer').classList.contains('on')) act.drawer(); }
     if (ev.key === 'Tab' && $('#modal').classList.contains('on')) { const f = $$('#modal button, #modal input, #modal select, #modal a').filter(e => !e.disabled && e.offsetParent); if (!f.length) return; const i = f.indexOf(document.activeElement); if (ev.shiftKey && i <= 0) { ev.preventDefault(); f[f.length - 1].focus(); } else if (!ev.shiftKey && i === f.length - 1) { ev.preventDefault(); f[0].focus(); } }
-    if (ev.code === 'Space' && !/INPUT|SELECT|TEXTAREA|BUTTON|A/.test(document.activeElement.tagName) && act.space) { if (route()[0] === 'case') { ev.preventDefault(); act.space(); } }
+    if (ev.code === 'Space' && !/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName) && !$('#rst, #gift')) {
+      if (Date.now() - skipAt < 450 || (!ev.repeat && U.skips.some(f => f()) && (skipAt = Date.now()))) return ev.preventDefault();
+      if (route()[0] === 'case' && act.space && !$('#modal').classList.contains('on') && !/^(BUTTON|A)$/.test(document.activeElement.tagName)) { ev.preventDefault(); if (!ev.repeat) act.space(); }
+    }
   });
 })();
