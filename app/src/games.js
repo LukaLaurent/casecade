@@ -67,7 +67,7 @@
   const create = () => { const c = sum(B.cases); return `<h2>${t('bt.create')}</h2><div class="bcr"><div class="bopt"><small>${t('bt.players')}</small>${U.seg('bmode', B.mode, MODES.map(m => [m, t('bt.m' + m)]))}${B.mode === 't' ? `<p class="hint l">${t('bt.mt.s')}</p>` : ''}<p class="hint l">${t('bt.high.s')}</p></div>
     <div class="bsel"><small>${t('bt.cases')} <b>${B.cases.length}</b> / 12</small><div class="bcs">${group(B.cases).map(([id, n]) => `<div class="bc">${Art.caseArt(D.C[id], false)}<b>${esc(D.C[id].name)}</b>${pr(D.C[id].price)}<div class="stp"><button type="button" data-a="bdec|${id}" aria-label="-">${ic('minus')}</button><i>${n}</i><button type="button" data-a="binc|${id}" aria-label="+">${ic('plus')}</button></div></div>`).join('')}<button class="bc add" data-a="bpick" type="button">${ic('plus')}<b>${t('bt.addcase')}</b></button></div></div></div><div class="row end bst">${c > E.s.bal ? `<span class="miss">${t('missing', num(c - E.s.bal))}. <a href="#/rewards">${t('gettokens')}</a></span>` : ''}<button class="btn pri lg" data-a="bstart" type="button" ${B.cases.length && c <= E.s.bal ? '' : 'disabled'}>${t('bt.create')} ${pr(c)}</button></div>`; };
   P.battles = {
-    html: () => { LOB = lobby(); B.cases = B.cases.filter(id => D.C[id]); const s = E.s.st; return U.head(t('nav.battles'), t('bt.s'), s.battles ? `<span class="pillx">${ic('crown')}${t('bt.record', s.bwins, s.battles)}</span>` : '') + `<section class="panel" id="bcreate">${create()}</section><section class="csec"><h2>${t('bt.open')}<small>${t('bt.open.s')}</small></h2><div class="blist">${LOB.map((o, k) => { const c = sum(o.cases), bots = o.bots.slice(0, o.seats - 1); while (bots.length < o.seats - 1) bots.push(D.BOTS[(k + bots.length) % D.BOTS.length]); o.bots = bots; return `<div class="bl"><span class="bl-m"><b>${modeName(o)}</b></span>${caseStack(o.cases)}<span class="bl-a">${bots.map(b => Art.avatar(b, 32)).join('')}<i class="seat">?</i></span><span class="bl-r">${o.cases.length === 1 ? t('bt.round1') : t('bt.rounds', o.cases.length)}</span><button class="btn" data-a="bjoin|${k}" type="button" ${c > E.s.bal ? 'disabled' : ''}>${t('bt.joinb')} ${pr(c)}</button></div>`; }).join('')}</div></section>`; },
+    html: () => { LOB = lobby(); B.cases = B.cases.filter(id => D.C[id]); const s = E.s.st; return U.head(t('nav.battles'), t('bt.s'), s.battles ? `<span class="pillx">${ic('crown')}${t('bt.record', s.bwins, s.battles)}</span>` : '') + `<section class="panel" id="bcreate">${create()}</section><section class="csec"><h2>${t('bt.open')}<small>${t('bt.open.s')}</small></h2><div class="blist">${online() ? `<div class="blist" id="bnet">${NET.seen = netList()}</div>` : ''}${LOB.map((o, k) => { const c = sum(o.cases), bots = o.bots.slice(0, o.seats - 1); while (bots.length < o.seats - 1) bots.push(D.BOTS[(k + bots.length) % D.BOTS.length]); o.bots = bots; return `<div class="bl"><span class="bl-m"><b>${modeName(o)}</b></span>${caseStack(o.cases)}<span class="bl-a">${bots.map(b => `<span title="${esc(t('bt.bot', b))}">${Art.bot(b, 32)}</span>`).join('')}<i class="seat">?</i></span><span class="bl-r">${o.cases.length === 1 ? t('bt.round1') : t('bt.rounds', o.cases.length)}</span><button class="btn" data-a="bjoin|${k}" type="button" ${c > E.s.bal ? 'disabled' : ''}>${t('bt.joinb')} ${pr(c)}</button></div>`; }).join('')}</div></section>`; },
     mount: () => { const key = Math.floor(Date.now() / 120000), iv = setInterval(() => { if (Math.floor(Date.now() / 120000) !== key && !$('#modal').classList.contains('on')) U.render(true); }, 3000); return () => clearInterval(iv); }
   };
   const reB = () => { const e = $('#bcreate'); if (e) e.innerHTML = create(); };
@@ -77,18 +77,76 @@
   const pickB = () => D.CASES.concat(E.s.labs.map(l => D.C[l.id])).sort((a, b) => a.price - b.price).map(c => { const n = B.cases.filter(x => x === c.id).length; return `<div class="bc ${n ? 'on' : ''}">${Art.caseArt(c, false)}<b>${esc(c.name)}</b>${pr(c.price)}<div class="stp"><button type="button" data-a="bdec|${c.id}" aria-label="-" ${n ? '' : 'disabled'}>${ic('minus')}</button><i>${n}</i><button type="button" data-a="binc|${c.id}" aria-label="+" ${B.cases.length >= 12 ? 'disabled' : ''}>${ic('plus')}</button></div></div>`; }).join('');
   const pickRe = () => { $('.pickg').innerHTML = pickB(); $('#pksum').innerHTML = `<b>${B.cases.length} / 12</b> ${pr(sum(B.cases))}`; };
   act.bpick = () => { U.modal(`<h2>${t('bt.addcase')}<small>${t('bt.add.s')}</small></h2><div class="pickg">${pickB()}</div><div class="row sp stick"><span id="pksum"></span><button class="btn pri" data-a="close" type="button">${t('done')}</button></div>`, 'wide'); pickRe(); };
-  const launch = (o, bots) => { const r = E.battle(o); if (!r) return; B.cur = { o, r, bots: bots || D.BOTS.slice().sort(() => Math.random() - 0.5).slice(0, 3) }; U.hold = false; U.top(); if (U.route()[0] === 'battle') U.render(); else location.hash = '#/battle'; };
-  act.bstart = () => launch(conf());
+  const launch = (o, bots) => { const r = E.battle(o); if (!r) return; NET.wait = null; B.cur = { o, r, bots: bots || D.BOTS.slice().sort(() => Math.random() - 0.5).slice(0, 3) }; U.hold = false; U.top(); if (U.route()[0] === 'battle') U.render(); else location.hash = '#/battle'; };
+  const online = () => !!(window.NF && NF.user), NET = { open: [], wait: null, busy: false, seen: '' };
+  const netErr = e => U.toast(t(['many', 'started', 'gone'].includes(e.message) ? 'bt.e.' + e.message : 'bt.e.net'), 'x', 'bad');
+  const op = async body => { if (NET.busy) return null; NET.busy = true; try { return (await NF.call('battle', Object.assign({ name: E.s.name }, body))).battle; } catch (e) { netErr(e); return null; } finally { NET.busy = false; } };
+  const enter = b => {
+    if (!E.pvpPay(b.id, b.cfg.cost)) { op({ op: 'leave', id: b.id }); U.toast(t('missing', num(b.cfg.cost - E.s.bal)), 'x', 'bad'); return; }
+    NET.wait = b; B.cur = null; U.top();
+    if (b.st === 'done') return finish(b);
+    U.go('#/battle');
+  };
+  const finish = b => {
+    const r = E.pvpEnd(b); if (!r) return;
+    const here = NET.wait && NET.wait.id === b.id, k = U.route()[0];
+    if (here) NET.wait = null;
+    if ((here && k === 'battle') || (k === 'battles' && !$('#modal').classList.contains('on'))) {
+      B.cur = { o: b.cfg, r, bots: [], seats: r.seats }; U.hold = false;
+      if (k === 'battle') U.render(); else location.hash = '#/battle';
+    } else { U.toast(r.won ? t('bt.won', num(r.paid)) : t('bt.over'), r.won ? 'crown' : 'x', r.won ? 'gold' : ''); U.flush(); }
+  };
+  const poll = async () => {
+    if (!online() || NET.busy) return;
+    const ids = Object.keys(E.pend()).map(Number), k = U.route()[0];
+    if (!ids.length && k !== 'battles') return;
+    let j; try { j = await NF.call('battle', { op: 'list', ids }); } catch (e) { return; }
+    if (NET.busy) return;
+    const pb = E.pend();
+    for (const b of j.mine) if (pb[b.id] !== undefined) { if (b.st === 'done' && b.me >= 0) { if (!U.hold) finish(b); } else lost(b.id); }
+    for (const id of j.gone) if (pb[id] !== undefined) lost(id);
+    for (const b of j.open) if (b.me >= 0 && pb[b.id] === undefined) NF.call('battle', { op: 'leave', id: b.id }).catch(() => { });
+    NET.open = j.open;
+    for (const id of ids) { const b = j.open.find(x => x.id === id); if (b && b.me < 0) lost(id); }
+    const w = NET.wait && j.open.find(x => x.id === NET.wait.id);
+    if (w && JSON.stringify(w.seats) !== JSON.stringify(NET.wait.seats)) { NET.wait = w; U.snd('click'); if (U.route()[0] === 'battle' && !B.cur) U.render(true); }
+    const e = $('#bnet'); if (e) { const h = netList(); if (h !== NET.seen) { NET.seen = h; e.innerHTML = h; } }
+  };
+  const lost = id => { const c = E.pvpRefund(id); if (NET.wait && NET.wait.id === id) { NET.wait = null; if (U.route()[0] === 'battle' && !B.cur) location.hash = '#/battles'; } if (c) { U.toast(t('bt.back', num(c)), 'plus', 'gold'); U.top(); } };
+  const loop = async () => { try { await poll(); } catch (e) { } setTimeout(loop, !document.hidden && ['battle', 'battles'].includes(U.route()[0]) ? 1500 : 6000); };
+  setTimeout(loop, 1500);
+  addEventListener('hashchange', () => { if (U.route()[0] === 'battles') poll().catch(() => { }); });
+  const face = (s, n) => s.bot ? Art.bot(s.name, n) : Art.avatar(s.name, n);
+  const seatsOf = b => b.seats.map(s => s ? `<span title="${esc(s.bot ? t('bt.bot', s.name) : s.name)}">${face(s, 32)}</span>` : '<i class="seat">?</i>').join('');
+  const reals = b => b.seats.filter(s => s && !s.bot).length;
+  const netList = () => NET.open.filter(b => b.cfg.cases.every(id => D.C[id])).sort((a, b) => reals(b) - reals(a) || b.id - a.id).map(b => `<div class="bl real"><span class="bl-m"><b>${modeName(b.cfg)}</b><small>${esc((b.seats.find(s => s && !s.bot) || { name: '' }).name)}</small></span>${caseStack(b.cfg.cases)}<span class="bl-a">${seatsOf(b)}</span><span class="bl-r">${b.cfg.cases.length === 1 ? t('bt.round1') : t('bt.rounds', b.cfg.cases.length)}</span>${b.me >= 0 ? `<button class="btn pri" data-a="bopen|${b.id}" type="button">${t('bt.see')}</button>` : `<button class="btn" data-a="bnet|${b.id}" type="button" ${b.cfg.cost > E.s.bal ? 'disabled' : ''}>${t('bt.joinb')} ${pr(b.cfg.cost)}</button>`}</div>`).join('');
+  const start = async o => {
+    if (!online() || !o.cases.every(id => D.CASES.some(c => c.id === id))) return launch(o);
+    if (NET.busy || sum(o.cases) > E.s.bal) return;
+    const b = await op({ op: 'new', cases: o.cases, mode: o.mode, seats: o.seats }); if (b) enter(b);
+  };
+  act.bstart = () => start(conf());
   act.bjoin = k => launch(LOB[Number(k)], LOB[Number(k)].bots);
-  act.bagain = () => launch(B.cur.o, B.cur.bots);
+  act.bnet = async id => { const b = await op({ op: 'join', id: Number(id) }); if (b) enter(b); };
+  act.bopen = id => { const b = NET.open.find(x => x.id === Number(id)); if (b) enter(b); };
+  act.baddbot = async all => { if (!NET.wait) return; const b = await op({ op: 'bot', id: NET.wait.id, all: all === '1' }); if (!b) return; if (b.st === 'done') finish(b); else { NET.wait = b; U.render(true); } };
+  act.bleave = async () => { if (!NET.wait) return; const id = NET.wait.id, b = await op({ op: 'leave', id }); if (b) { NET.wait = null; lost(id); U.go('#/battles'); } };
+  act.bagain = () => B.cur.seats ? start(B.cur.o) : launch(B.cur.o, B.cur.bots);
+  const waitHtml = () => {
+    const b = NET.wait, o = b.cfg, left = b.seats.filter(s => !s).length;
+    return `<div class="chd"><a class="btn ghost" href="#/battles">${ic('back')}${t('bt.list')}</a><h1>${modeName(o)}</h1><span></span></div><div class="brs">${o.cases.map(id => `<span title="${esc(D.C[id].name)}"><img src="${Art.caseUrl(D.C[id])}" alt="${esc(D.C[id].name)}"></span>`).join('')}</div><div class="bstat"><span>${t('bt.missing', left)}</span></div>
+      <div class="arena n${o.seats} ${o.mode}">${b.seats.map((s, k) => `<div class="pl ${k === b.me ? 'me' : ''} ${o.mode === 'team' ? 'tm' + (k < 2 ? 0 : 1) : ''}">${s ? `<header>${face(k === b.me ? { name: E.s.name || 'You' } : s, 40)}<div><b>${esc(s.bot ? t('bt.bot', s.name) : s.name)}</b></div></header><div class="rh"><div class="ready">${ic('check')}</div></div>` : `<header><i class="seat">?</i><div><b>${t('bt.wait')}</b></div></header><div class="rh"><div class="ready">${b.owner ? `<button class="btn" data-a="baddbot|0" type="button">${ic('plus')}${t('bt.addbot')}</button>` : t('bt.wait')}</div></div>`}</div>`).join('')}</div>
+      <div class="bendx"><p>${t(b.owner ? 'bt.ask' : 'bt.ask2')}</p><div class="row ctr">${b.owner && left > 1 ? `<button class="btn pri" data-a="baddbot|1" type="button">${t('bt.fill')}</button>` : ''}<button class="btn" data-a="bleave" type="button">${t('bt.leave')} ${pr(o.cost)}</button></div></div>`;
+  };
   P.battle = {
     html: () => {
+      if (!B.cur && NET.wait) return waitHtml();
       if (!B.cur) { location.hash = '#/battles'; return ''; }
-      const { o, r, bots } = B.cur, n = r.rounds[0].length, names = [E.s.name || t('bt.you'), ...bots.slice(0, n - 1).map(b => t('bt.bot', b))], keys = [E.s.name || 'You', ...bots];
+      const { o, r, bots, seats } = B.cur, n = r.rounds[0].length, names = [E.s.name || t('bt.you'), ...(seats ? seats.slice(1).map(x => x.bot ? t('bt.bot', x.name) : x.name) : bots.slice(0, n - 1).map(b => t('bt.bot', b)))], keys = [E.s.name || 'You', ...(seats ? seats.slice(1).map(x => x.name) : bots)];
       B.names = names;
       return `<div class="chd"><a class="btn ghost" href="#/battles">${ic('back')}${t('bt.list')}</a><h1>${modeName(o)}</h1><button class="btn ghost" id="bskip" data-a="bskip" type="button">${t('bt.skip')}</button></div>
       <div class="brs" id="brs">${o.cases.map(id => `<span title="${esc(D.C[id].name)}"><img src="${Art.caseUrl(D.C[id])}" alt="${esc(D.C[id].name)}"></span>`).join('')}</div><div class="bstat"><span id="brn"></span><span>${t('bt.pot')} <b id="bpot">${pr(0)}</b></span></div>
-      <div class="arena n${n} ${o.mode}">${names.map((x, k) => `<div class="pl ${k === 0 ? 'me' : ''} ${o.mode === 'team' ? 'tm' + (k < 2 ? 0 : 1) : ''}" id="pl${k}"><header>${Art.avatar(keys[k], 40)}<div><b>${esc(x)}</b><span class="tot">${pr(0)}</span></div></header><div class="rh"><div class="ready">${k === 0 ? ic('check') : t('bt.wait')}</div></div><div class="pdr"></div></div>`).join('')}</div><div id="bend"></div>`;
+      <div class="arena n${n} ${o.mode}">${names.map((x, k) => `<div class="pl ${k === 0 ? 'me' : ''} ${o.mode === 'team' ? 'tm' + (k < 2 ? 0 : 1) : ''}" id="pl${k}"><header>${k && (!seats || seats[k].bot) ? Art.bot(keys[k], 40) : Art.avatar(keys[k], 40)}<div><b>${esc(x)}</b><span class="tot">${pr(0)}</span></div></header><div class="rh"><div class="ready">${k === 0 ? ic('check') : t('bt.wait')}</div></div><div class="pdr"></div></div>`).join('')}</div><div id="bend"></div>`;
     },
     mount: () => { if (!B.cur) return; const g = ++B.gen; B.skip = false; U.hold = true; Art.preload([...new Set(B.cur.o.cases.flatMap(id => D.C[id].items.map(i => i.id)))]); run(g); return () => { B.gen++; U.hold = false; U.flush(); }; }
   };

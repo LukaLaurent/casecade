@@ -36,7 +36,8 @@
   document.addEventListener('visibilitychange', () => { if (document.hidden) push(true); else ping(); });
   addEventListener('pagehide', () => push(true));
 
-  NF.admin = async body => { const r = await api('POST', 'admin', body); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'error'); return j; };
+  NF.call = async (path, body) => { const r = await api('POST', path, Object.assign({ tab: TAB }, body)); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'error'); return j; };
+  NF.admin = body => NF.call('admin', body);
   NF.resetSeen = () => api('POST', 'resetseen', {}).catch(() => { });
   async function ping() {
     if (local || closed || document.hidden) return;

@@ -149,7 +149,7 @@ ct.auto|Fill with my cheapest|Remplir avec les moins chers
 bt.s|Everyone opens the same cases. The winner keeps every item.|Tous ouvrent les mêmes caisses. Le gagnant garde tous les objets.
 bt.create|Create a battle|Créer un duel
 bt.open|Open battles|Duels ouverts
-bt.open.s|Waiting for one more player. Opponents are bots.|Il manque un joueur. Les adversaires sont des bots.
+bt.open.s|Real players come first|Les vrais joueurs en premier
 bt.join|Join for {0}|Rejoindre pour {0}
 bt.joinb|Join|Rejoindre
 bt.players|Players|Joueurs
@@ -330,6 +330,19 @@ wel.s|150 tokens to start. They are not real money and never will be.|150 jetons
 wel.name|Pick a name|Choisissez un nom
 wel.go|Start|Commencer
 fav|Favourite|Favori
+bt.see|Open|Ouvrir
+bt.addbot|Add a bot|Ajouter un bot
+bt.fill|Fill with bots|Compléter avec des bots
+bt.ask|Your battle waits for real players. You can add a bot at any time.|Votre duel attend de vrais joueurs. Vous pouvez ajouter un bot à tout moment.
+bt.ask2|The battle starts when every seat is taken.|Le duel commence quand toutes les places sont prises.
+bt.missing|Free seats: {0}|Places libres : {0}
+bt.leave|Leave, refund|Quitter, remboursé
+bt.back|{0} tokens refunded|{0} jetons remboursés
+bt.over|Your battle is over, you lost|Votre duel est terminé, perdu
+bt.e.many|You already have 3 battles waiting|Vous avez déjà 3 duels en attente
+bt.e.started|This battle has already started|Ce duel a déjà commencé
+bt.e.gone|This battle no longer exists|Ce duel n'existe plus
+bt.e.net|The server did not answer, try again|Le serveur n'a pas répondu, réessayez
 adm.t|Admin|Admin
 adm.s|Only you can see this page|Vous seul voyez cette page
 adm.on|Online now|En ligne

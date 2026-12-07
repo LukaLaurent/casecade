@@ -13,5 +13,9 @@ CC.Art = (() => {
     for (let y = 0; y < 5; y++) for (let x = 0; x < 3; x++) if ((h >> (x * 5 + y + 2)) & 1) { cells += `<rect x="${x * 8 + 6}" y="${y * 8 + 6}" width="8" height="8"/>`; if (x < 2) cells += `<rect x="${(4 - x) * 8 + 6}" y="${y * 8 + 6}" width="8" height="8"/>`; }
     return `<svg class="ava" width="${size}" height="${size}" viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="14" fill="${shade(a, 0.35)}"/><g fill="${a}">${cells}</g></svg>`;
   };
+  A.bot = (name, size = 36) => {
+    const c = D.AV[D.hash(name) % 8];
+    return `<svg class="ava botava" width="${size}" height="${size}" viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="14" fill="#2a3040"/><path d="M26 7v8" stroke="#9aa5b8" stroke-width="3"/><circle cx="26" cy="8" r="4" fill="${c}"/><rect x="5" y="23" width="6" height="12" rx="3" fill="#7d889c"/><rect x="41" y="23" width="6" height="12" rx="3" fill="#7d889c"/><rect x="9" y="14" width="34" height="30" rx="9" fill="#c3cbd8"/><rect x="13" y="19" width="26" height="12" rx="6" fill="#171b25"/><circle cx="20" cy="25" r="3.5" fill="${c}"/><circle cx="32" cy="25" r="3.5" fill="${c}"/><path d="M18 37h16M22 34.500v5M26 34.500v5M30 34.500v5" stroke="#5c6679" stroke-width="2"/></svg>`;
+  };
   return A;
 })();

@@ -196,7 +196,10 @@
     const gs = groups.map(g => g.reduce((a, k) => a + score(k), 0)), best = Math.max(...gs);
     const tied = gs.map((v, k) => v === best ? k : -1).filter(k => k >= 0);
     const w = tied.length > 1 ? tied[Math.floor(roll()[0] * tied.length)] : tied[0];
-    const total = rounds.flat().reduce((a, d) => a + d.v, 0), won = w === 0;
+    return settle({ rounds, groups, win: w, tie: tied.length > 1, cost, team });
+  };
+  const settle = ({ rounds, groups, win: w, tie, cost, team }) => {
+    const s = E.s, total = rounds.flat().reduce((a, d) => a + d.v, 0), won = w === 0;
     let items = [], paid = 0;
     if (won) {
       s.st.bwins++; quest('bwin');
@@ -205,7 +208,19 @@
     }
     s.st.won += paid; s.st.bprofit += paid - cost;
     E.addXp(cost); netPoint(); track();
-    return done({ rounds, groups, win: w, winners: groups[w], won, total, paid, items, cost, tie: tied.length > 1 });
+    return done({ rounds, groups, win: w, winners: groups[w], won, total, paid, items, cost, tie });
+  };
+  E.pend = () => E.s.pb || (E.s.pb = {});
+  E.pvpPay = (id, cost) => { const s = E.s; if (E.pend()[id] !== undefined) return true; if (s.bal < cost) return false; s.bal -= cost; E.pend()[id] = cost; E.save(); return true; };
+  E.pvpRefund = id => { const c = E.pend()[id]; if (c === undefined) return 0; E.s.bal += c; delete E.s.pb[id]; return done(c); };
+  E.pvpEnd = (b) => {
+    const s = E.s, cost = E.pend()[b.id]; if (cost === undefined || !b.result || b.me < 0) return null;
+    delete s.pb[b.id];
+    const r = b.result, mine = r.groups.findIndex(g => g.includes(b.me)), gs = [r.groups[mine]].concat(r.groups.filter((_, k) => k !== mine)), order = gs.map((g, k) => k ? g : [b.me].concat(g.filter(x => x !== b.me))).flat();
+    const groups = []; let at = 0; for (const g of gs) groups.push(g.map(() => at++));
+    const seats = order.map(k => b.seats[k]), rounds = r.rounds.map(q => order.map(k => q[k])), w = gs.findIndex(g => g.includes(r.winners[0]));
+    s.st.spent += cost; s.st.battles++; quest('battle');
+    return Object.assign(settle({ rounds, groups, win: w, tie: r.tie, cost, team: b.cfg.mode === 'team' }), { seats });
   };
 
   E.dailyReady = (now = Date.now()) => E.s.daily.day !== E.dayKey(now);
