@@ -158,13 +158,14 @@
   const sw = (k, on) => `<button class="switch ${on ? 'on' : ''}" role="switch" aria-checked="${on}" data-a="sopt|${k}" type="button"><i></i></button>`;
   const setTab = () => { const o = E.s.opt, row = (l, c, s = '') => `<div class="set"><div><b>${l}</b>${s ? `<small>${s}</small>` : ''}</div>${c}</div>`; return `<div class="two top"><div><section class="panel"><h2>${t('se.look')}</h2>${row(t('se.lang'), U.seg('slang', CC.lang(), [['en', 'English'], ['fr', 'Français']]))}${row(t('se.theme'), U.seg('stheme', o.theme, [['light', t('se.light')], ['system', t('se.system')], ['dark', t('se.dark')]]))}</section>
     <section class="panel"><h2>${t('se.play')}</h2>${row(t('se.name'), `<input id="sname" class="inp" maxlength="14" aria-label="${t('se.name')}" value="${esc(E.s.name)}">`)}${row(t('se.sound'), sw('sound', o.sound))}${row(t('se.vol'), `<input id="svol" type="range" min="0" max="1" step="0.05" value="${o.vol}" aria-label="${t('se.vol')}">`)}${row(t('se.fast'), sw('fast', o.fast), t('se.fast.s'))}${row(t('se.calm'), sw('calm', o.calm), t('se.calm.s'))}</section></div>
-    <div><section class="panel"><h2>${t('se.save')}</h2><p class="mut">${t('se.save.s')}</p><div class="row"><button class="btn" data-a="sexp" type="button">${t('se.export')}</button><button class="btn" data-a="simp" type="button">${t('se.import')}</button><button class="btn danger" data-a="sreset" type="button">${t('se.reset')}</button><input id="sfile" type="file" accept=".json,application/json" hidden></div></section>
+    <div><section class="panel"><h2>${t('se.save')}</h2><p class="mut">${t('se.save.s')}</p><div class="row"><button class="btn" data-a="sexp" type="button">${t('se.export')}</button><button class="btn danger" data-a="sreset" type="button">${t('se.reset')}</button></div></section>${NF.user ? `<section class="panel"><h2>${t('se.acc')}</h2><p class="mut">${esc(NF.user.name)}</p><div class="row"><button class="btn" data-a="sout" type="button">${t('se.out')}</button><button class="btn danger" data-a="sdel" type="button">${t('se.del')}</button></div></section>` : ''}
     <section class="panel about"><img src="assets/icon.svg" alt=""><h2>Casecade</h2><code>${t('se.ver', D.VERSION)}</code><p class="mut">${t('se.about.s')}</p><p class="mut">${t('se.valve', new Date(D.PRICED).toLocaleDateString(CC.lang() === 'fr' ? 'fr-FR' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' }))}</p><p class="sig"><img src="assets/nova-icon.svg" alt="">NovaFox</p></section></div></div>`; };
   act.slang = l => { E.s.opt.lang = l; E.save(); U.shell(); U.render(true); };
   act.stheme = v => { E.s.opt.theme = v; E.save(); U.theme(); U.render(true); };
   act.sopt = k => { E.s.opt[k] = !E.s.opt[k]; E.save(); U.render(true); };
   act.sexp = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(E.s)], { type: 'application/json' })); a.download = `casecade-${E.dayKey(Date.now())}.json`; a.click(); };
-  act.simp = () => $('#sfile').click();
+  act.sout = () => NF.logout();
+  act.sdel = () => U.confirm(t('se.del.q'), t('se.reset.s'), t('se.del'), () => NF.remove(), true);
   act.sreset = () => U.confirm(t('se.reset.q'), t('se.reset.s'), t('erase'), () => { const o = E.s.opt; E.s = E.fresh(); E.s.opt = o; E.rebuildLabs(); E.day(); E.save(); U.shell(); U.go('#/'); CC.welcome(); }, true);
 
   const TABS = { inventory: invTab, album: albTab, achievements: achTab, stats: staTab, fair: fairTab, settings: setTab };
@@ -179,7 +180,6 @@
       const ch = (id, fn) => { const e = $('#' + id); if (e) e.onchange = fn; };
       ch('vs', e => { if (e.target.tagName === 'SELECT') { V.sort = e.target.value; U.render(true); } }); ch('vc', e => { if (e.target.tagName === 'SELECT') { V.cls = e.target.value; U.render(true); } });
       ch('sname', e => { E.s.name = e.target.value.trim().slice(0, 14); E.save(); U.render(true); }); ch('svol', e => { E.s.opt.vol = Number(e.target.value); E.save(); U.snd('coin'); });
-      ch('sfile', async e => { try { const j = JSON.parse(await e.target.files[0].text()); if (![1, 2].includes(j.v) || !Array.isArray(j.inv) || typeof j.bal !== 'number') throw 0; localStorage.setItem('casecade.save', JSON.stringify(j)); E.init(localStorage); U.theme(); U.shell(); U.render(); U.toast(t('se.imported')); } catch (x) { U.toast(t('se.badfile'), 'x', 'bad'); } });
       const gb = $('.gr-b'); if (gb) { gb.onpointermove = e => { const r = gb.getBoundingClientRect(), a = E.s.net, i = Math.round(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * (a.length - 1)); gb.style.setProperty('--x', i / (a.length - 1) * 100 + '%'); $('.gt', gb).textContent = num(a[i]); gb.classList.add('on'); }; gb.onpointerleave = () => gb.classList.remove('on'); }
     }
   };

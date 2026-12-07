@@ -183,17 +183,17 @@
   };
 
   E.battlePlan = o => {
-    const cs = o.cases.map(id => D.C[id]), cost = cs.reduce((a, c) => a + c.price, 0);
+    const cs = o.cases.every(id => D.C[id]) ? o.cases.map(id => D.C[id]) : [], cost = cs.reduce((a, c) => a + c.price, 0);
     return { cs, cost, seats: o.mode === 'team' ? 4 : o.seats };
   };
   E.battle = o => {
     const s = E.s, { cs, cost, seats } = E.battlePlan(o);
-    if (s.bal < cost || !cs.length) return null;
+    if (!cs.length || s.bal < cost) return null;
     s.bal -= cost; s.st.spent += cost; s.st.battles++; quest('battle');
     const rounds = cs.map(c => Array.from({ length: seats }, () => { const d = drawCase(c); return Object.assign(d, { v: E.val(d) }); }));
     const score = k => rounds.reduce((a, r) => a + r[k].v, 0);
     const team = o.mode === 'team', groups = team ? [[0, 1], [2, 3]] : Array.from({ length: seats }, (_, k) => [k]);
-    const gs = groups.map(g => g.reduce((a, k) => a + score(k), 0)), best = o.rule === 'low' ? Math.min(...gs) : Math.max(...gs);
+    const gs = groups.map(g => g.reduce((a, k) => a + score(k), 0)), best = Math.max(...gs);
     const tied = gs.map((v, k) => v === best ? k : -1).filter(k => k >= 0);
     const w = tied.length > 1 ? tied[Math.floor(roll()[0] * tied.length)] : tied[0];
     const total = rounds.flat().reduce((a, d) => a + d.v, 0), won = w === 0;
@@ -205,7 +205,7 @@
     }
     s.st.won += paid; s.st.bprofit += paid - cost;
     E.addXp(cost); netPoint(); track();
-    return done({ rounds, groups, win: w, winners: groups[w], won, total, paid, items, cost, tie: tied.length > 1, rule: o.rule });
+    return done({ rounds, groups, win: w, winners: groups[w], won, total, paid, items, cost, tie: tied.length > 1 });
   };
 
   E.dailyReady = (now = Date.now()) => E.s.daily.day !== E.dayKey(now);

@@ -108,12 +108,12 @@
     document.documentElement.lang = CC.lang();
     $('#top').innerHTML = `<div class="top-in"><button class="ib burger" data-a="drawer" aria-label="${t('nav.menu')}" type="button">${ic('menu')}</button>
       <a class="logo" href="#/" aria-label="Casecade"><img src="assets/icon.svg" alt=""><b>Casecade</b></a>
-      <nav class="nav">${NAV.map(k => `<a href="${href(k)}" data-nav="${k}">${t('nav.' + k)}</a>`).join('')}</nav>
+      <nav class="nav">${NAV.map(k => `<a href="${href(k)}" data-nav="${k}">${t('nav.' + k)}</a>`).join('')}${CC.isAdmin() ? `<a href="#/admin" data-nav="admin">${t('adm.t')}</a>` : ''}</nav>
       <div class="top-r"><a class="gift" href="#/rewards" data-nav="rewards" aria-label="${t('nav.rewards')}">${ic('rewards')}<span>${t('nav.rewards')}</span><i id="rwb"></i></a>
       <a class="bal" href="#/rewards" aria-label="${t('balance')}">${coin}<b id="bal"></b></a>
       <a class="who" href="#/me/inventory" data-nav="me" aria-label="${t('nav.me')}"><span id="ava"></span><span class="lv" id="lv"></span><i id="meb"></i></a></div></div>`;
     $('#tabs').innerHTML = [['cases', '#/'], ['battles', '#/battles'], ['upgrade', '#/upgrade'], ['rewards', '#/rewards'], ['me', '#/me/inventory']].map(([k, h]) => `<a href="${h}" data-nav="${k}">${ic(k)}<span>${t('nav.' + k)}</span></a>`).join('');
-    $('#drawer').innerHTML = `<div class="scrim" data-a="drawer"></div><aside><a class="logo" href="#/"><img src="assets/icon.svg" alt=""><b>Casecade</b></a>${NAV.concat('rewards').map(k => `<a href="${href(k)}" data-nav="${k}">${ic(k)}${t('nav.' + k)}</a>`).join('')}<hr>${['inventory', 'album', 'achievements', 'stats', 'fair', 'settings'].map(k => `<a href="#/me/${k}">${ic(k)}${t('me.' + k)}</a>`).join('')}</aside>`;
+    $('#drawer').innerHTML = `<div class="scrim" data-a="drawer"></div><aside><a class="logo" href="#/"><img src="assets/icon.svg" alt=""><b>Casecade</b></a>${NAV.concat('rewards').map(k => `<a href="${href(k)}" data-nav="${k}">${ic(k)}${t('nav.' + k)}</a>`).join('')}<hr>${['inventory', 'album', 'achievements', 'stats', 'fair', 'settings'].map(k => `<a href="#/me/${k}">${ic(k)}${t('me.' + k)}</a>`).join('')}${CC.isAdmin() ? `<a href="#/admin" data-nav="admin">${ic('crown')}${t('adm.t')}</a>` : ''}</aside>`;
     $('#foot').innerHTML = `<div><a href="#/me/fair">${t('me.fair')}</a><a href="#/me/settings">${t('me.settings')}</a></div><p>${t('foot')}</p>`;
     $('#liveh').innerHTML = `<i></i>${t('live')}`;
     U.top(true);

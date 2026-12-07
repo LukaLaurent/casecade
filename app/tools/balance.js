@@ -23,7 +23,7 @@ for (let r = 0; r < runs; r++) {
         const lim = z.bal / 15, a = D.CASES.filter(c => c.price <= lim && c.price > lim / 12); const l = a.length ? a : D.CASES.filter(c => c.price <= z.bal).slice(0, 1);
         if (!l.length) { broke++; break; }
         const c = l[Math.floor(Math.random() * l.length)];
-        if (k % 8 === 7) E.battle({ cases: [c.id], mode: 'ffa', seats: 2, rule: 'high' }); else E.open(c.id, 1);
+        if (k % 8 === 7) E.battle({ cases: [c.id], mode: 'ffa', seats: 2 }); else E.open(c.id, 1);
         if (k % 5 === 4) E.sell(z.inv.map(x => x.u));
       }
       E.sell(z.inv.map(x => x.u));

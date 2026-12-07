@@ -153,17 +153,13 @@ bt.open.s|Waiting for one more player. Opponents are bots.|Il manque un joueur. 
 bt.join|Join for {0}|Rejoindre pour {0}
 bt.joinb|Join|Rejoindre
 bt.players|Players|Joueurs
-bt.rule|Rule|Règle
 bt.cases|Cases|Caisses
 bt.rounds|{0} rounds|{0} manches
 bt.round1|1 round|1 manche
 bt.addcase|Add cases|Ajouter des caisses
 bt.add.s|Pick up to 12|12 au maximum
 bt.start|Start for {0}|Lancer pour {0}
-bt.high|Classic|Classique
-bt.low|Underdog|Outsider
 bt.high.s|Highest total over all cases wins|Le plus haut total sur toutes les caisses gagne
-bt.low.s|Lowest total over all cases wins|Le plus bas total sur toutes les caisses gagne
 bt.m2|1 v 1|1 v 1
 bt.m3|3 players|3 joueurs
 bt.m4|4 players|4 joueurs
@@ -295,14 +291,15 @@ se.calm|Calm mode|Mode calme
 se.calm.s|No confetti or flashes|Sans confettis ni flashs
 se.name|Your name|Votre nom
 se.save|Save file|Sauvegarde
-se.save.s|Your game stays on your device|Votre partie reste sur votre appareil
+se.save.s|Your game is saved to your account|Votre partie est enregistrée sur votre compte
+se.acc|Account|Compte
+se.out|Sign out|Se déconnecter
+se.del|Delete account|Supprimer le compte
+se.del.q|Delete your account?|Supprimer votre compte ?
 se.export|Export|Exporter
-se.import|Import|Importer
 se.reset|Start over|Recommencer
 se.reset.q|Start over?|Recommencer ?
 se.reset.s|Your balance, items and progress will be erased.|Votre solde, vos objets et votre progression seront effacés.
-se.imported|Save loaded|Sauvegarde chargée
-se.badfile|This file is not a Casecade save|Ce fichier n'est pas une sauvegarde Casecade
 se.about.s|Case opening with play tokens. No real money, nothing to buy, nothing to cash out.|Ouverture de caisses avec des jetons fictifs. Pas d'argent réel, rien à acheter, rien à retirer.
 se.valve|Unofficial fan project, not affiliated with Valve. Counter-Strike skins and images belong to Valve. Market prices from {0}.|Projet de fan non officiel, non affilié à Valve. Les skins et images Counter-Strike appartiennent à Valve. Prix du marché du {0}.
 se.ver|Version {0}|Version {0}
@@ -333,6 +330,34 @@ wel.s|150 tokens to start. They are not real money and never will be.|150 jetons
 wel.name|Pick a name|Choisissez un nom
 wel.go|Start|Commencer
 fav|Favourite|Favori
+adm.t|Admin|Admin
+adm.s|Only you can see this page|Vous seul voyez cette page
+adm.on|Online now|En ligne
+adm.all|Players|Joueurs
+adm.sum|Tokens in play|Jetons en jeu
+adm.find|Find a player|Chercher un joueur
+adm.lvl|Level {0}|Niveau {0}
+adm.opened|{0} opened|{0} ouvertes
+adm.now|Online|En ligne
+adm.ago|Seen {0} ago|Vu il y a {0}
+adm.never|Not seen yet|Jamais vu
+adm.due|{0} on the way|{0} en attente
+adm.give|Give or remove|Donner ou retirer
+adm.amt|Amount of tokens|Nombre de jetons
+adm.add|Give|Donner
+adm.sub|Remove|Retirer
+adm.ok|Done. The player gets it within 30 seconds, or at the next visit.|C'est fait. Le joueur le reçoit sous 30 secondes, ou à sa prochaine visite.
+adm.err|The server refused|Le serveur a refusé
+adm.reset|Reset everyone|Tout réinitialiser
+adm.reset.s|Every player, you included, starts over with 150 tokens. They see the announcement at their next visit.|Tous les joueurs, vous compris, repartent avec 150 jetons. Ils voient l'annonce à leur prochaine visite.
+adm.reset.q|Type RESET to confirm|Tapez RESET pour confirmer
+adm.prev|Preview the announcement|Voir l'annonce
+adm.got|You received {0} tokens|Vous avez reçu {0} jetons
+adm.lost|{0} tokens were removed|{0} jetons ont été retirés
+rst.k|New season|Nouvelle saison
+rst.t|Fresh start!|On repart à zéro !
+rst.s|Everyone has been reset. Same tokens, same chances: be the first to the top.|Tout le monde a été réinitialisé. Mêmes jetons, mêmes chances : soyez le premier au sommet.
+rst.go|Let's go|C'est parti
 `;
   const en = {}, fr = {};
   L.trim().split('\n').forEach(l => { const [k, a, b] = l.split('|'); en[k] = a; fr[k] = b; });
