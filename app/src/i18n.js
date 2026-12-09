@@ -9,6 +9,8 @@ nav.lab|Case lab|Atelier
 nav.rewards|Rewards|Récompenses
 nav.me|Profile|Profil
 nav.menu|Menu|Menu
+fs.on|Full screen|Plein écran
+fs.off|Exit full screen|Quitter le plein écran
 me.inventory|Inventory|Inventaire
 me.album|Album|Album
 me.achievements|Achievements|Succès

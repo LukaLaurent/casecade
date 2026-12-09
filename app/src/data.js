@@ -1,6 +1,6 @@
 (function (root) {
   const D = {}, S = typeof module !== 'undefined' ? require('./skins.js') : root.CC.RAW;
-  D.VERSION = '2.4.0';
+  D.VERSION = '2.4.1';
   D.PRICED = S.at;
   D.RTP = 0.95;
   D.TICKETS = 1000000;

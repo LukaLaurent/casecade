@@ -12,7 +12,7 @@
     rewards: '<path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-2-5-7-4-5 0M12 7c2-5 7-4 5 0"/>',
     me: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 4-7 8-7s8 2 8 7"/>',
     share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.600 10.500l6.800-4M8.600 13.500l6.800 4"/>',
-    menu: '<path d="M4 7h16M4 12h16M4 17h16"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', back: '<path d="M15 5l-7 7 7 7"/>',
+    menu: '<path d="M4 7h16M4 12h16M4 17h16"/>', fs: '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>', fsx: '<path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', back: '<path d="M15 5l-7 7 7 7"/>',
     star: '<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9l-5.2 2.8 1-5.9L3.500 9.700l5.900-.800z"/>',
     search: '<circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/>', lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
     inventory: '<rect x="4" y="8" width="16" height="12" rx="2"/><path d="M9 8V6a3 3 0 0 1 6 0v2M4 13h16"/>', album: '<rect x="4" y="4" width="7" height="7" rx="1.500"/><rect x="13" y="4" width="7" height="7" rx="1.500"/><rect x="4" y="13" width="7" height="7" rx="1.500"/><rect x="13" y="13" width="7" height="7" rx="1.500"/>',
@@ -110,15 +110,30 @@
     $('#top').innerHTML = `<div class="top-in"><button class="ib burger" data-a="drawer" aria-label="${t('nav.menu')}" type="button">${ic('menu')}</button>
       <a class="logo" href="#/" aria-label="Casecade"><img src="assets/icon.svg" alt=""><b>Casecade</b></a>
       <nav class="nav">${NAV.map(k => `<a href="${href(k)}" data-nav="${k}">${t('nav.' + k)}</a>`).join('')}${CC.isAdmin() ? `<a href="#/admin" data-nav="admin">${t('adm.t')}</a>` : ''}</nav>
-      <div class="top-r"><a class="gift" href="#/rewards" data-nav="rewards" aria-label="${t('nav.rewards')}">${ic('rewards')}<span>${t('nav.rewards')}</span><i id="rwb"></i></a>
+      <div class="top-r"><button class="ib fsbtn" data-a="fs" type="button"></button><a class="gift" href="#/rewards" data-nav="rewards" aria-label="${t('nav.rewards')}">${ic('rewards')}<span>${t('nav.rewards')}</span><i id="rwb"></i></a>
       <a class="bal" href="#/rewards" aria-label="${t('balance')}">${coin}<b id="bal"></b></a>
       <a class="who" href="#/me/inventory" data-nav="me" aria-label="${t('nav.me')}"><span id="ava"></span><span class="lv" id="lv"></span><i id="meb"></i></a></div></div>`;
     $('#tabs').innerHTML = [['cases', '#/'], ['battles', '#/battles'], ['upgrade', '#/upgrade'], ['rewards', '#/rewards'], ['me', '#/me/inventory']].map(([k, h]) => `<a href="${h}" data-nav="${k}">${ic(k)}<span>${t('nav.' + k)}</span></a>`).join('');
     $('#drawer').innerHTML = `<div class="scrim" data-a="drawer"></div><aside><a class="logo" href="#/"><img src="assets/icon.svg" alt=""><b>Casecade</b></a>${NAV.concat('rewards').map(k => `<a href="${href(k)}" data-nav="${k}">${ic(k)}${t('nav.' + k)}</a>`).join('')}<hr>${['inventory', 'album', 'achievements', 'stats', 'fair', 'settings'].map(k => `<a href="#/me/${k}">${ic(k)}${t('me.' + k)}</a>`).join('')}${CC.isAdmin() ? `<a href="#/admin" data-nav="admin">${ic('crown')}${t('adm.t')}</a>` : ''}</aside>`;
     $('#foot').innerHTML = `<div><a href="#/me/fair">${t('me.fair')}</a><a href="#/me/settings">${t('me.settings')}</a></div><p>${t('foot')}</p>`;
     $('#liveh').innerHTML = `<i></i>${t('live')}`;
-    U.top(true);
+    U.top(true); U.fsSync();
   };
+  const fd = document;
+  U.fsOn = () => !!(fd.fullscreenElement || fd.webkitFullscreenElement);
+  U.fsOk = () => !!(fd.fullscreenEnabled || fd.webkitFullscreenEnabled) && !navigator.standalone && !matchMedia('(display-mode: standalone)').matches && !(matchMedia('(display-mode: fullscreen)').matches && !U.fsOn());
+  U.fsSync = () => {
+    const on = U.fsOn(), ok = U.fsOk(), l = t(on ? 'fs.off' : 'fs.on');
+    $$('.fsbtn').forEach(b => { b.hidden = !ok; b.classList.toggle('on', on); b.title = l; b.setAttribute('aria-label', l); b.innerHTML = ic(on ? 'fsx' : 'fs'); });
+  };
+  act.fs = () => {
+    if (U.fsOn()) { const x = fd.exitFullscreen || fd.webkitExitFullscreen; if (x) { const p = x.call(fd); if (p && p.catch) p.catch(() => { }); } return; }
+    const e = fd.documentElement, r = e.requestFullscreen || e.webkitRequestFullscreen;
+    if (!r) return;
+    const p = r.call(e, { navigationUI: 'hide' }); if (p && p.catch) p.catch(() => { });
+  };
+  fd.addEventListener('fullscreenchange', () => U.fsSync());
+  fd.addEventListener('webkitfullscreenchange', () => U.fsSync());
   act.drawer = () => { const on = $('#drawer').classList.toggle('on'); document.body.classList.toggle('noscroll', on); };
   let shown = null, anim = 0;
   U.hold = false;
